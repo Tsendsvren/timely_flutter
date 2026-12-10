@@ -12,6 +12,13 @@ class AppState extends ChangeNotifier {
 
   final SeedData _d;
   String? userId;
+  bool darkMode = false;
+
+  void setDarkMode(bool value) {
+    if (darkMode == value) return;
+    darkMode = value;
+    _changed();
+  }
 
   // ---------------- getters ----------------
   List<User> get users => _d.users;

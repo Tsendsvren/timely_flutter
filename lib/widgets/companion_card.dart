@@ -100,7 +100,7 @@ class _CatCompanionState extends State<CatCompanion> {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
             decoration: BoxDecoration(
-              color: C.priL,
+              color: softPrimaryColor(context),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -125,9 +125,10 @@ class _CatCompanionState extends State<CatCompanion> {
                 ),
                 InkWell(
                   onTap: () => setState(() => hidden = true),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(Icons.close, size: 16, color: C.mut),
+                    child:
+                        Icon(Icons.close, size: 16, color: mutedColor(context)),
                   ),
                 ),
               ],
@@ -172,7 +173,7 @@ class _CatCompanionState extends State<CatCompanion> {
               padding: const EdgeInsets.only(top: 6),
               child: Text(view.reasons.join(' · '),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: C.mut, fontSize: 12)),
+                  style: TextStyle(color: mutedColor(context), fontSize: 12)),
             ),
         ],
       ],
@@ -212,7 +213,7 @@ class _Meter extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(footer!,
-                  style: const TextStyle(color: C.mut, fontSize: 12)),
+                  style: TextStyle(color: mutedColor(context), fontSize: 12)),
             ),
         ],
       ),

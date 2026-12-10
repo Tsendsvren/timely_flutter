@@ -104,7 +104,8 @@ class _ShopPageState extends State<ShopPage> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-              color: C.bg, borderRadius: BorderRadius.circular(14)),
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(14)),
           child: CatAvatar(items: preview, size: 160),
         ),
         const SizedBox(height: 12),
@@ -168,7 +169,7 @@ class _ItemCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: C.card,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
             color: selected ? C.pri : C.line, width: selected ? 2 : 1),

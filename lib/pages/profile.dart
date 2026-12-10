@@ -73,6 +73,26 @@ class _ProfilePageState extends State<ProfilePage> {
     final owned = app.ownedItems;
     final log = profile.pointsLog.reversed.take(10).toList();
 
+    final appearanceCard = CardBox(
+      child: Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionTitle('Харагдалт'),
+                Text('Dark mode'),
+              ],
+            ),
+          ),
+          Switch(
+            value: app.darkMode,
+            onChanged: app.setDarkMode,
+          ),
+        ],
+      ),
+    );
+
     final form = CardBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SectionTitle('Хувийн мэдээлэл'),
@@ -124,14 +144,15 @@ class _ProfilePageState extends State<ProfilePage> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-              color: C.bg, borderRadius: BorderRadius.circular(14)),
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(14)),
           child: CatAvatar(items: equipped, size: 170),
         ),
         const SizedBox(height: 8),
         Text(
             'Одоо өмсөж буй: ${equipped.isEmpty ? 'юу ч үгүй' : equipped.map((i) => i.name).join(', ')}',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: C.mut, fontSize: 12.5)),
+            style: TextStyle(color: mutedColor(context), fontSize: 12.5)),
       ]),
     );
 
@@ -139,8 +160,8 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SectionTitle('Яагаад оноо авсан бэ?'),
         if (log.isEmpty)
-          const Text('Онооны түүх одоогоор алга.',
-              style: TextStyle(color: C.mut, fontSize: 13))
+          Text('Онооны түүх одоогоор алга.',
+              style: TextStyle(color: mutedColor(context), fontSize: 13))
         else
           for (final e in log)
             Padding(
@@ -155,8 +176,8 @@ class _ProfilePageState extends State<ProfilePage> {
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700)),
                           Text(e.date,
-                              style: const TextStyle(
-                                  color: C.mut, fontSize: 12.5)),
+                              style: TextStyle(
+                                  color: mutedColor(context), fontSize: 12.5)),
                         ]),
                   ),
                   Text('+${e.amount}',
@@ -199,6 +220,8 @@ class _ProfilePageState extends State<ProfilePage> {
     );
 
     final side = Column(children: [
+      appearanceCard,
+      const SizedBox(height: 16),
       avatarCard,
       const SizedBox(height: 16),
       logCard,
@@ -223,6 +246,8 @@ class _ProfilePageState extends State<ProfilePage> {
             TabSection(
                 'Аватар',
                 Column(children: [
+                  appearanceCard,
+                  const SizedBox(height: 16),
                   avatarCard,
                   const SizedBox(height: 16),
                   ownedCard

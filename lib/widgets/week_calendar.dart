@@ -112,7 +112,9 @@ class _WeekCalendarState extends State<WeekCalendar> {
                             Text(days[i].date.substring(8),
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
-                                    color: i == active ? C.pri : C.ink)),
+                                    color: i == active
+                                        ? C.pri
+                                        : textColor(context))),
                           ],
                         ),
                       ),

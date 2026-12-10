@@ -126,32 +126,70 @@ Color toneSolid(String tone) {
   }
 }
 
-ThemeData buildTheme() {
+Color surfaceColor(BuildContext context) =>
+    Theme.of(context).colorScheme.surface;
+
+Color backgroundColor(BuildContext context) =>
+    Theme.of(context).scaffoldBackgroundColor;
+
+Color textColor(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurface;
+
+Color mutedColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFAAAFC7)
+        : C.mut;
+
+Color softPrimaryColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? C.pri.withValues(alpha: 0.22)
+        : C.priL;
+
+Color softAmberColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? C.amb.withValues(alpha: 0.18)
+        : C.ambL;
+
+ThemeData buildTheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final bg = dark ? const Color(0xFF151326) : C.bg;
+  final card = dark ? const Color(0xFF211F38) : C.card;
+  final ink = dark ? const Color(0xFFF4F2FF) : C.ink;
+  final line = dark ? const Color(0xFF3A3658) : C.line;
   final base = ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(seedColor: C.pri, primary: C.pri),
-    scaffoldBackgroundColor: C.bg,
+    brightness: brightness,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: C.pri,
+      primary: C.pri,
+      brightness: brightness,
+      surface: card,
+    ),
+    scaffoldBackgroundColor: bg,
     fontFamily: null,
   );
   return base.copyWith(
-    appBarTheme: const AppBarTheme(
-      backgroundColor: C.bg,
-      foregroundColor: C.ink,
+    scaffoldBackgroundColor: bg,
+    cardColor: card,
+    dividerColor: line,
+    appBarTheme: AppBarTheme(
+      backgroundColor: bg,
+      foregroundColor: ink,
       elevation: 0,
       scrolledUnderElevation: 0,
     ),
     inputDecorationTheme: InputDecorationTheme(
       isDense: true,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: card,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.line),
+        borderSide: BorderSide(color: line),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.line),
+        borderSide: BorderSide(color: line),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -168,11 +206,18 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: C.ink,
-        side: const BorderSide(color: C.line),
+        foregroundColor: ink,
+        side: BorderSide(color: line),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         shape: const StadiumBorder(),
       ),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: C.pri,
+      inactiveTrackColor: line,
+      thumbColor: C.pri,
+      overlayColor: C.pri.withValues(alpha: 0.16),
+      valueIndicatorColor: C.pri,
     ),
   );
 }

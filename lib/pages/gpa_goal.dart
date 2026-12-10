@@ -283,17 +283,19 @@ class _GpaGoalPageState extends State<GpaGoalPage> {
     );
 
     final reqCard = CardBox(
-      color: (req != null && !req.feasible) ? C.ambL : C.priL,
+      color: (req != null && !req.feasible)
+          ? softAmberColor(context)
+          : softPrimaryColor(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionTitle('Үлдсэн ${req?.remaining ?? '—'} улиралд'),
         if (req != null && req.required != null) ...[
           Text(req.required!.toStringAsFixed(2),
               style:
                   const TextStyle(fontSize: 36, fontWeight: FontWeight.w800)),
-          const Text('дундаж голч авах шаардлагатай',
-              style: TextStyle(color: C.mut)),
+          Text('дундаж голч авах шаардлагатай',
+              style: TextStyle(color: mutedColor(context))),
           Text('Үлдсэн кредит: ${req.remainingCredits}',
-              style: const TextStyle(color: C.mut)),
+              style: TextStyle(color: mutedColor(context))),
           if (!req.feasible)
             const Padding(
               padding: EdgeInsets.only(top: 8),
@@ -302,7 +304,8 @@ class _GpaGoalPageState extends State<GpaGoalPage> {
                   style: TextStyle(color: C.red)),
             ),
         ] else
-          const Text('Зөв зорилт оруулна уу.', style: TextStyle(color: C.mut)),
+          Text('Зөв зорилт оруулна уу.',
+              style: TextStyle(color: mutedColor(context))),
       ]),
     );
 

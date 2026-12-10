@@ -36,13 +36,25 @@ class _TimelyAppState extends State<TimelyApp> {
   Widget build(BuildContext context) {
     return AppScope(
       state: state,
-      child: MaterialApp(
-        title: 'Timely',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        initialRoute: '/',
-        onGenerateRoute: _onGenerateRoute,
-      ),
+      child: const _TimelyMaterialApp(),
+    );
+  }
+}
+
+class _TimelyMaterialApp extends StatelessWidget {
+  const _TimelyMaterialApp();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    return MaterialApp(
+      title: 'Timely',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: state.darkMode ? ThemeMode.dark : ThemeMode.light,
+      initialRoute: '/',
+      onGenerateRoute: _onGenerateRoute,
     );
   }
 }

@@ -24,12 +24,15 @@ class PageHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title,
-                  style: const TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.w700, color: C.ink)),
+                  style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: textColor(context))),
               if (sub != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(sub!, style: const TextStyle(color: C.mut)),
+                  child:
+                      Text(sub!, style: TextStyle(color: mutedColor(context))),
                 ),
             ],
           ),
@@ -43,13 +46,13 @@ class PageHeader extends StatelessWidget {
 
 class CardBox extends StatelessWidget {
   final Widget child;
-  final Color color;
+  final Color? color;
   final EdgeInsets padding;
   final bool borderless;
   const CardBox({
     super.key,
     required this.child,
-    this.color = C.card,
+    this.color,
     this.padding = const EdgeInsets.all(16),
     this.borderless = false,
   });
@@ -60,9 +63,11 @@ class CardBox extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
-        border: borderless ? null : Border.all(color: C.line),
+        border: borderless
+            ? null
+            : Border.all(color: Theme.of(context).dividerColor),
         boxShadow: borderless
             ? null
             : [
@@ -91,10 +96,10 @@ class SectionTitle extends StatelessWidget {
         children: [
           Flexible(
               child: Text(text,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: C.ink))),
+                      color: textColor(context)))),
           if (trailing != null) trailing!,
         ],
       ),
@@ -157,7 +162,7 @@ class ProgressBar extends StatelessWidget {
       child: LinearProgressIndicator(
         value: pct,
         minHeight: 8,
-        backgroundColor: C.line,
+        backgroundColor: Theme.of(context).dividerColor,
         valueColor: AlwaysStoppedAnimation(toneSolid(tone)),
       ),
     );
@@ -267,7 +272,7 @@ class FieldBox extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(hint!,
-                  style: const TextStyle(color: C.mut, fontSize: 12.5)),
+                  style: TextStyle(color: mutedColor(context), fontSize: 12.5)),
             ),
         ],
       ),
@@ -349,11 +354,12 @@ class Segmented<T> extends StatelessWidget {
             label: Text(o.$2),
             selected: value == o.$1,
             onSelected: (_) => onChanged(o.$1),
-            selectedColor: C.priL,
+            selectedColor: softPrimaryColor(context),
             labelStyle: TextStyle(
-                color: value == o.$1 ? C.pri : C.mut,
+                color: value == o.$1 ? C.pri : mutedColor(context),
                 fontWeight: FontWeight.w600),
-            side: BorderSide(color: value == o.$1 ? C.pri : C.line),
+            side: BorderSide(
+                color: value == o.$1 ? C.pri : Theme.of(context).dividerColor),
             showCheckmark: false,
           ),
       ],
@@ -394,13 +400,15 @@ class StatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(color: C.mut, fontSize: 12.5)),
+                    style:
+                        TextStyle(color: mutedColor(context), fontSize: 12.5)),
                 Text(value,
                     style: const TextStyle(
                         fontSize: 22, fontWeight: FontWeight.w700)),
                 if (hint != null)
                   Text(hint!,
-                      style: const TextStyle(color: C.mut, fontSize: 12)),
+                      style:
+                          TextStyle(color: mutedColor(context), fontSize: 12)),
               ],
             ),
           ),
@@ -490,7 +498,7 @@ class RowItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color ?? C.bg,
+      color: color ?? Theme.of(context).scaffoldBackgroundColor,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -639,9 +647,9 @@ class _SectionTabsState extends State<SectionTabs> {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: C.card,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: C.line),
+              border: Border.all(color: Theme.of(context).dividerColor),
             ),
             child: Row(children: [
               for (var i = 0; i < widget.sections.length; i++)
@@ -677,7 +685,7 @@ class _TabPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : C.mut;
+    final fg = selected ? Colors.white : mutedColor(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -743,10 +751,10 @@ class _CollapseCardState extends State<CollapseCard> {
               child: Row(children: [
                 Expanded(
                   child: Text(widget.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: C.ink)),
+                          color: textColor(context))),
                 ),
                 if (widget.badge != null) ...[
                   widget.badge!,
@@ -755,7 +763,7 @@ class _CollapseCardState extends State<CollapseCard> {
                 AnimatedRotation(
                   turns: _open ? 0.5 : 0,
                   duration: const Duration(milliseconds: 180),
-                  child: const Icon(Icons.expand_more, color: C.mut),
+                  child: Icon(Icons.expand_more, color: mutedColor(context)),
                 ),
               ]),
             ),

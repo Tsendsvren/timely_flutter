@@ -318,10 +318,11 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
               key: ValueKey(r.text),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                  color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14)),
               child: Text(r.text,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13.5, color: C.ink)),
+                  style: TextStyle(fontSize: 13.5, color: textColor(context))),
             ),
           ),
           const SizedBox(height: 8),
@@ -436,7 +437,7 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
           final card = ClipRRect(
             borderRadius: BorderRadius.circular(wide ? 24 : 0),
             child: Container(
-              color: C.card,
+              color: Theme.of(context).colorScheme.surface,
               child: wide
                   ? IntrinsicHeight(
                       child: Row(

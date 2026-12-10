@@ -21,13 +21,17 @@ class TimerRing extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          CustomPaint(size: Size.square(size), painter: _RingPainter(ratio)),
+          CustomPaint(
+              size: Size.square(size),
+              painter: _RingPainter(ratio, Theme.of(context).dividerColor)),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('$mm:$ss',
-                  style: const TextStyle(
-                      fontSize: 40, fontWeight: FontWeight.w700, color: C.ink)),
+                  style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w700,
+                      color: textColor(context))),
               const Text('үлдсэн хугацаа',
                   style: TextStyle(color: C.mut, fontSize: 12.5)),
             ],
@@ -40,7 +44,8 @@ class TimerRing extends StatelessWidget {
 
 class _RingPainter extends CustomPainter {
   final double ratio;
-  _RingPainter(this.ratio);
+  final Color trackColor;
+  _RingPainter(this.ratio, this.trackColor);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -49,7 +54,7 @@ class _RingPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
-      ..color = C.line;
+      ..color = trackColor;
     final arc = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10

@@ -251,7 +251,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
           child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-                color: C.bg, borderRadius: BorderRadius.circular(12)),
+                color: Theme.of(context).scaffoldBackgroundColor,
+                borderRadius: BorderRadius.circular(12)),
             child: CatAvatar(lookOverride: _lookOf(type, color), size: 90),
           ),
         ),

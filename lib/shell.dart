@@ -118,7 +118,7 @@ class AppShell extends StatelessWidget {
       return Scaffold(
         body: Row(children: [
           SizedBox(width: 240, child: sidebar),
-          const VerticalDivider(width: 1, color: C.line),
+          VerticalDivider(width: 1, color: Theme.of(context).dividerColor),
           Expanded(child: body),
         ]),
       );
@@ -136,9 +136,9 @@ class AppShell extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 12),
                 child: _PointsChip('★ ${_fmt(app.points)}')),
         ],
-        bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1),
-            child: Divider(height: 1, color: C.line)),
+        bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: Theme.of(context).dividerColor)),
       ),
       drawer: Drawer(child: sidebar),
       body: body,
@@ -194,9 +194,9 @@ class _BottomNav extends StatelessWidget {
       index: current,
       height: 62,
       maxWidth: 600,
-      color: C.card,
+      color: Theme.of(context).colorScheme.surface,
       buttonBackgroundColor: C.priL,
-      backgroundColor: C.bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       animationCurve: Curves.easeOutCubic,
       animationDuration: const Duration(milliseconds: 380),
       items: [
@@ -257,7 +257,7 @@ class _Sidebar extends StatelessWidget {
     final user = app.user!;
     final comp = companionFor(app);
     return Container(
-      color: C.card,
+      color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: Column(
           children: [
@@ -311,7 +311,8 @@ class _Sidebar extends StatelessWidget {
               margin: const EdgeInsets.all(12),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                  color: C.bg, borderRadius: BorderRadius.circular(12)),
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
                 CatAvatar(
                     items: app.equippedItems,

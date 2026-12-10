@@ -3,6 +3,9 @@ import 'package:timely_flutter/main.dart';
 import 'package:timely_flutter/core/grade_calc.dart';
 import 'package:timely_flutter/core/models.dart';
 import 'package:timely_flutter/core/dates.dart';
+import 'package:timely_flutter/state/app_state.dart';
+import 'package:timely_flutter/widgets/theme.dart';
+import 'package:flutter/material.dart';
 
 void main() {
   testWidgets('app starts at the auth page', (tester) async {
@@ -83,5 +86,46 @@ void main() {
         '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
     expect(today, expected);
+  });
+
+  test('app state toggles dark mode', () {
+    final app = AppState();
+
+    expect(app.darkMode, isFalse);
+    app.setDarkMode(true);
+    expect(app.darkMode, isTrue);
+  });
+
+  test('dark theme uses dark brightness', () {
+    final theme = buildTheme(Brightness.dark);
+
+    expect(theme.brightness, Brightness.dark);
+  });
+
+  testWidgets('dark mode notification rebuilds theme host', (tester) async {
+    final app = AppState();
+    await tester.pumpWidget(AppScope(
+      state: app,
+      child: Builder(builder: (context) {
+        final state = AppScope.of(context);
+        return MaterialApp(
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: state.darkMode ? ThemeMode.dark : ThemeMode.light,
+          home: Builder(builder: (context) {
+            return Text(
+              Theme.of(context).brightness == Brightness.dark
+                  ? 'dark'
+                  : 'light',
+            );
+          }),
+        );
+      }),
+    ));
+
+    expect(find.text('light'), findsOneWidget);
+    app.setDarkMode(true);
+    await tester.pumpAndSettle();
+    expect(find.text('dark'), findsOneWidget);
   });
 }

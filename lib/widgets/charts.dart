@@ -17,9 +17,9 @@ class WorkloadChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = data.fold<double>(0, (a, w) => a + w.hours);
     if (total == 0) {
-      return const Text(
+      return Text(
         'Энэ долоо хоногт ачаалал алга. Хичээл, ачаалал, даалгавар нэмэхэд энд харагдана.',
-        style: TextStyle(color: C.mut, fontSize: 13),
+        style: TextStyle(color: mutedColor(context), fontSize: 13),
       );
     }
     final maxH = data.fold<double>(1, (a, w) => w.hours > a ? w.hours : a);
@@ -34,13 +34,16 @@ class WorkloadChart extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(_fmt(w.hours),
-                      style: const TextStyle(fontSize: 11, color: C.mut)),
+                      style:
+                          TextStyle(fontSize: 11, color: mutedColor(context))),
                   const SizedBox(height: 3),
                   Container(
                     width: 22,
                     height: (w.hours / maxH) * 100,
                     decoration: BoxDecoration(
-                      color: w.date == todayDate ? C.pri : C.priL,
+                      color: w.date == todayDate
+                          ? C.pri
+                          : softPrimaryColor(context),
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
@@ -48,7 +51,9 @@ class WorkloadChart extends StatelessWidget {
                   Text(w.name,
                       style: TextStyle(
                           fontSize: 12,
-                          color: w.date == todayDate ? C.ink : C.mut,
+                          color: w.date == todayDate
+                              ? textColor(context)
+                              : mutedColor(context),
                           fontWeight: w.date == todayDate
                               ? FontWeight.w700
                               : FontWeight.w400)),
@@ -89,19 +94,21 @@ class GpaBars extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(p.value > 0 ? p.value.toStringAsFixed(2) : '',
-                      style: const TextStyle(fontSize: 11)),
+                      style:
+                          TextStyle(fontSize: 11, color: textColor(context))),
                   const SizedBox(height: 3),
                   Container(
                     width: 22,
                     height: (p.value / 4) * 130,
                     decoration: BoxDecoration(
-                      color: p.filled ? C.pri : C.priL,
+                      color: p.filled ? C.pri : softPrimaryColor(context),
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(p.label,
-                      style: const TextStyle(fontSize: 12, color: C.mut)),
+                      style:
+                          TextStyle(fontSize: 12, color: mutedColor(context))),
                 ],
               ),
             ),

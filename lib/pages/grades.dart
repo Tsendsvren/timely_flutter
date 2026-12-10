@@ -377,7 +377,8 @@ class _GradesPageState extends State<GradesPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-                color: C.priL, borderRadius: BorderRadius.circular(12)),
+                color: softPrimaryColor(context),
+                borderRadius: BorderRadius.circular(12)),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 12, runSpacing: 8, children: [
@@ -503,8 +504,8 @@ class _GradesPageState extends State<GradesPage> {
     final right = Column(children: [
       CardBox(
         child: Column(children: [
-          const Text('Нийт дүн (таамаглал)',
-              style: TextStyle(color: C.mut, fontSize: 12.5)),
+          Text('Нийт дүн (таамаглал)',
+              style: TextStyle(color: mutedColor(context), fontSize: 12.5)),
           Text(result != null ? '${result.total}' : '—',
               style:
                   const TextStyle(fontSize: 44, fontWeight: FontWeight.w800)),
@@ -584,20 +585,22 @@ class _GradesPageState extends State<GradesPage> {
               CardBox(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                color: C.priL,
+                color: softPrimaryColor(context),
                 borderless: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Нийт хичээлийн голч',
-                        style: TextStyle(color: C.mut, fontSize: 11.5)),
+                    Text('Нийт хичээлийн голч',
+                        style: TextStyle(
+                            color: mutedColor(context), fontSize: 11.5)),
                     Text(courseGpa.gpa.toStringAsFixed(2),
                         style: const TextStyle(
                             fontSize: 20, fontWeight: FontWeight.w800)),
                     Text(
                         '${courseGpa.credits} кредит · ${courseGpa.count} хичээл',
-                        style: const TextStyle(color: C.mut, fontSize: 11)),
+                        style: TextStyle(
+                            color: mutedColor(context), fontSize: 11)),
                   ],
                 ),
               ),
@@ -654,9 +657,9 @@ class _TotalStrip extends StatelessWidget {
     return CardBox(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(children: [
-        const Expanded(
+        Expanded(
             child: Text('Нийт дүн (таамаглал)',
-                style: TextStyle(color: C.mut, fontSize: 12.5))),
+                style: TextStyle(color: mutedColor(context), fontSize: 12.5))),
         Text(r != null ? '${r.total}' : '—',
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(width: 10),
