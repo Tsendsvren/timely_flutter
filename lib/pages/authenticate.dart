@@ -34,9 +34,8 @@ _Reaction _reaction({
 
   if (focus == 'password' || focus == 'confirm') {
     final val = focus == 'password' ? v['password']! : v['confirm']!;
-    if (!peeking) {
+    if (!peeking)
       return const _Reaction('shy', 'Нүдээ дарлаа, би юу ч харахгүй шүү 🙈');
-    }
     if (focus == 'confirm' && v['confirm']!.isNotEmpty) {
       return v['confirm'] == v['password']
           ? const _Reaction(
@@ -44,9 +43,8 @@ _Reaction _reaction({
           : const _Reaction(
               'peek', 'Нэг шагайхад хоёр нууц үг таарахгүй байна шүү 👀');
     }
-    if (val.isEmpty) {
+    if (val.isEmpty)
       return const _Reaction('peek', 'Юу ч бичээгүй байна шүү 👀');
-    }
     if (focus == 'password' && val.length < 8) {
       return const _Reaction('peek',
           'Шагайгаад харчлаа, нууц үг богино юмаа. 8+ тэмдэгт хэрэгтэй 👀');
@@ -56,20 +54,17 @@ _Reaction _reaction({
   }
 
   if (focus == 'name') {
-    if (name.isEmpty) {
+    if (name.isEmpty)
       return const _Reaction('happy', 'Чамайг юу гэж дуудах вэ?');
-    }
-    if (name.length < 2) {
+    if (name.length < 2)
       return const _Reaction('happy', 'Нэр чинь жаахан богино юмаа…');
-    }
     return _Reaction(
         'excited', 'Аан, нэр чинь $first юм уу? Сайхан нэр байна!');
   }
 
   if (focus == 'email') {
-    if (email.isEmpty) {
+    if (email.isEmpty)
       return const _Reaction('happy', 'Имэйлээ бич, би шалгаад өгье.');
-    }
     if (isEmail(email)) {
       return isLogin
           ? _Reaction('excited', 'Аан, $local сайн уу? Тавтай морил!')
@@ -82,9 +77,8 @@ _Reaction _reaction({
         'happy', '@-ийн ард домэйнээ бич (жишээ нь must.edu.mn).');
   }
 
-  if (serverErr.isNotEmpty) {
+  if (serverErr.isNotEmpty)
     return _Reaction('sad', '$serverErr. Дахин оролдоод үз.');
-  }
   if (err.containsKey('email') ||
       (touched.contains('email') && email.isNotEmpty && !isEmail(email))) {
     return const _Reaction('sad', 'Имэйл чинь буруу бичигдсэн юм биш үү?');
@@ -282,9 +276,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     final app = AppScope.of(context);
     if (app.user != null && !success) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
+        if (mounted)
           Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
-        }
       });
     }
     final r = success

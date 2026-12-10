@@ -118,6 +118,16 @@ class _GradesPageState extends State<GradesPage> {
     });
   }
 
+  int? _componentMaxTotal() {
+    var total = 0;
+    for (final c in _components) {
+      final max = int.tryParse(c.max.text.trim());
+      if (max == null || max < 1 || max > 100) return null;
+      total += max;
+    }
+    return total;
+  }
+
   Errors _validate() {
     final e = <String, String>{};
     if (_components.isEmpty) {
@@ -141,8 +151,9 @@ class _GradesPageState extends State<GradesPage> {
         }
       }
     }
-    if (componentMaxValid && componentMaxTotal < 1) {
-      e['components'] = 'Задаргааны дээд онооны нийлбэр 0-ээс их байх ёстой';
+    if (componentMaxValid && componentMaxTotal != 70) {
+      e['components'] =
+          'Задаргааны дээд онооны нийлбэр 70 байх ёстой (одоогийн: $componentMaxTotal)';
     }
     final max = int.tryParse(examMax.text.trim());
     if (examName.text.trim().isEmpty) {
@@ -336,6 +347,21 @@ class _GradesPageState extends State<GradesPage> {
                 const SizedBox(height: 8),
               ]),
             ),
+          Builder(builder: (context) {
+            final total = _componentMaxTotal();
+            if (total == null || total == 70) {
+              return const SizedBox.shrink();
+            }
+            final message = total > 70
+                ? 'Алдаа: Задаргааны дээд онооны нийлбэр 70 онооноос ${total - 70} оноо хэтэрсэн. Одоогийн нийлбэр: $total.'
+                : 'Алдаа: Задаргааны дээд онооны нийлбэр 70-д хүрээгүй байна. Одоогийн нийлбэр: $total / 70.';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(message,
+                  style: const TextStyle(
+                      color: C.red, fontWeight: FontWeight.w600)),
+            );
+          }),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(

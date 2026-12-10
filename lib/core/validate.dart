@@ -121,9 +121,8 @@ Errors validateCourse(String courseName, String credits) {
 Errors validateSemester(String gpa, String credits) {
   final e = <String, String>{};
   final g = double.tryParse(gpa.trim());
-  if (gpa.trim().isEmpty || g == null || g < 0 || g > 4) {
+  if (gpa.trim().isEmpty || g == null || g < 0 || g > 4)
     e['gpa'] = 'Голч 0–4.0 байна';
-  }
   final c = int.tryParse(credits.trim());
   if (!_int(credits) || c! < 1 || c > 40) e['credits'] = 'Кредит 1–40 байна';
   return e;
@@ -144,9 +143,8 @@ Errors validateShopItem(
   } else if (name.trim().length > 60) {
     e['name'] = 'Нэр 60 тэмдэгтээс хэтрэхгүй';
   }
-  if (!['clothes', 'color', 'accessory'].contains(type)) {
+  if (!['clothes', 'color', 'accessory'].contains(type))
     e['type'] = 'Төрөл сонгоно уу';
-  }
   final p = int.tryParse(pricePoints.trim());
   if (!_int(pricePoints) || p! < 1) e['pricePoints'] = 'Үнэ 0-ээс их байна';
   return e;

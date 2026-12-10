@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timely_flutter/main.dart';
 import 'package:timely_flutter/core/grade_calc.dart';
 import 'package:timely_flutter/core/models.dart';
-import 'package:timely_flutter/core/dates.dart';
 
 void main() {
   testWidgets('app starts at the auth page', (tester) async {
@@ -75,24 +74,5 @@ void main() {
     expect(result.remaining, 5);
     expect(result.remainingCredits, 68);
     expect(result.required, closeTo(3.57, 0.01));
-  });
-
-  test('today returns the local device date', () {
-    final now = DateTime.now();
-    final expected =
-        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-
-    expect(today, expected);
-  });
-
-  test('custom grade components are normalized without a fixed 70-point base',
-      () {
-    final result = calcGradeComponents([
-      GradeComponent(id: 'c1', name: 'Ирц', maxScore: 20, score: 18),
-      GradeComponent(id: 'c2', name: 'Лаб', maxScore: 50, score: 44),
-    ], 36, examMax: 50);
-
-    expect(result.total, 82);
-    expect(result.letter, 'B-');
   });
 }
