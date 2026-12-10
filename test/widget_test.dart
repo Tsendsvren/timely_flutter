@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timely_flutter/main.dart';
 import 'package:timely_flutter/core/grade_calc.dart';
 import 'package:timely_flutter/core/models.dart';
+import 'package:timely_flutter/core/dates.dart';
 
 void main() {
   testWidgets('app starts at the auth page', (tester) async {
@@ -74,5 +75,13 @@ void main() {
     expect(result.remaining, 5);
     expect(result.remainingCredits, 68);
     expect(result.required, closeTo(3.57, 0.01));
+  });
+
+  test('today uses the current local date', () {
+    final now = DateTime.now();
+    final expected =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+
+    expect(today, expected);
   });
 }

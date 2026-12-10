@@ -1,6 +1,13 @@
 // lib/dates.js-ийн Dart хувилбар.
-// Mock шатны "өнөөдөр" (seed өгөгдөл энэ огноотой холбоотой).
-const String today = '2026-10-22';
+/// Төхөөрөмжийн орон нутгийн өнөөдрийн огноо.
+///
+/// Getter ашигласан учир апп асч байх хугацаанд хоног солигдоход утга дахин
+/// тооцогдож, огноо 2026-10-22-т тогтмол үлдэхгүй.
+String get today {
+  final now = DateTime.now();
+  return _fmt(DateTime(now.year, now.month, now.day));
+}
+
 const List<String> dayNames = ['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'];
 const List<String> fullDayNames = [
   'Даваа',
@@ -48,7 +55,7 @@ bool isDate(String s) {
 bool isTime(String s) => _timeRe.hasMatch(s);
 
 String dateFromTimestamp(int ms) =>
-    _fmt(DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true));
+    _fmt(DateTime.fromMillisecondsSinceEpoch(ms));
 
 int daysBetween(String from, String to) =>
     _parse(to).difference(_parse(from)).inDays;

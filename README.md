@@ -20,8 +20,7 @@ flutter run            # эсвэл: flutter run -d chrome
 `lib/core` (логик: scheduler, grade_calc, rewards, validate, companion) · `lib/data/seed.dart` · `lib/state/app_state.dart` · `lib/widgets` · `lib/pages` · `lib/main.dart` (маршрут), `lib/shell.dart` (Guard + sidebar/drawer).
 
 ## Анхаарах
-- Өгөгдөл React хувилбарын адил зөвхөн санах ойд (апп дахин асахад сэргэнэ), "өнөөдөр" = 2026-10-22.
-- Энэ код Flutter SDK байхгүй орчинд бичигдсэн тул **compile/analyze хийгдээгүй**. Эхний ажиллуулалтад жижиг алдаа гарч болно.
+- Өгөгдөл React хувилбарын адил зөвхөн санах ойд (апп дахин асахад сэргэнэ). "Өнөөдөр" утга нь төхөөрөмжийн орон нутгийн огнооноос автоматаар тооцогдоно.
 - Хялбарчилсан зүйлс: нэвтрэх хуудсан дээрх муурны харц, social login (demo), өнгө сонгогч (swatch), админ dashboard (шинээр зохиосон).
 
 ## v2 өөрчлөлт (Flutter_ui.pdf-ийн дагуу)
