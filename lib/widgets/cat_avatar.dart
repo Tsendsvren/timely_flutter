@@ -7,7 +7,8 @@ import '../core/models.dart';
 class _Pose {
   final double armL, armR, tail, earL, earR;
   final bool front;
-  const _Pose(this.armL, this.armR, this.tail, this.earL, this.earR, this.front);
+  const _Pose(
+      this.armL, this.armR, this.tail, this.earL, this.earR, this.front);
 }
 
 const Map<String, _Pose> _poses = {
@@ -38,7 +39,8 @@ Color _shade(Color c, double amt) {
     return x.round().clamp(0, 255).toInt();
   }
 
-  return Color.fromARGB(255, f((c.r * 255).round()), f((c.g * 255).round()), f((c.b * 255).round()));
+  return Color.fromARGB(255, f((c.r * 255).round()), f((c.g * 255).round()),
+      f((c.b * 255).round()));
 }
 
 class CatPainter extends CustomPainter {
@@ -96,16 +98,26 @@ class CatPainter extends CustomPainter {
             Color(0xD9FFE58A),
             Color(0x59FFD76A),
             Color(0x00FFD76A),
-          ], stops: [0, 0.6, 1])
-              .createShader(rect),
+          ], stops: [
+            0,
+            0.6,
+            1
+          ]).createShader(rect),
       );
-      for (final p in const [Offset(10, 26), Offset(110, 16), Offset(114, 72), Offset(6, 80), Offset(60, -4)]) {
+      for (final p in const [
+        Offset(10, 26),
+        Offset(110, 16),
+        Offset(114, 72),
+        Offset(6, 80),
+        Offset(60, -4)
+      ]) {
         _spark(canvas, p);
       }
     }
 
     // ---- shadow ----
-    canvas.drawOval(Rect.fromCenter(center: const Offset(60, 115), width: 64, height: 7.6),
+    canvas.drawOval(
+        Rect.fromCenter(center: const Offset(60, 115), width: 64, height: 7.6),
         _fill(_ink, 0.1));
 
     // ---- tail ----
@@ -123,15 +135,24 @@ class CatPainter extends CustomPainter {
     canvas.restore();
 
     // ---- legs ----
-    for (final pair in const [[46.0, 44.0], [74.0, 76.0]]) {
+    for (final pair in const [
+      [46.0, 44.0],
+      [74.0, 76.0]
+    ]) {
       final lx = pair[0], fx = pair[1];
-      final leg = RRect.fromRectAndRadius(Rect.fromLTWH(lx - 8, 92, 16, 15), const Radius.circular(8));
+      final leg = RRect.fromRectAndRadius(
+          Rect.fromLTWH(lx - 8, 92, 16, 15), const Radius.circular(8));
       canvas.drawRRect(leg, _fill(body));
       canvas.drawRRect(leg, _stroke(line, 1.5));
-      final foot = Rect.fromCenter(center: Offset(fx, 109), width: 23, height: 12.4);
+      final foot =
+          Rect.fromCenter(center: Offset(fx, 109), width: 23, height: 12.4);
       canvas.drawOval(foot, _fill(Colors.white));
       canvas.drawOval(foot, _stroke(line, 1.5));
-      for (final t in [Offset(fx - 5, 110.5), Offset(fx, 112), Offset(fx + 5, 110.5)]) {
+      for (final t in [
+        Offset(fx - 5, 110.5),
+        Offset(fx, 112),
+        Offset(fx + 5, 110.5)
+      ]) {
         canvas.drawCircle(t, 1.6, _fill(_pink));
       }
     }
@@ -144,7 +165,8 @@ class CatPainter extends CustomPainter {
       ..close();
     canvas.drawPath(bodyPath, _fill(body));
     canvas.drawPath(bodyPath, _stroke(line, 1.5));
-    canvas.drawOval(Rect.fromCenter(center: const Offset(60, 85), width: 29, height: 27),
+    canvas.drawOval(
+        Rect.fromCenter(center: const Offset(60, 85), width: 29, height: 27),
         _fill(Colors.white, 0.95));
 
     // ---- activity props ----
@@ -165,7 +187,8 @@ class CatPainter extends CustomPainter {
       canvas.drawPath(p, _fill(body));
       canvas.drawPath(p, _stroke(line, 1.5));
     }
-    final head = Rect.fromCenter(center: const Offset(60, 48), width: 72, height: 62);
+    final head =
+        Rect.fromCenter(center: const Offset(60, 48), width: 72, height: 62);
     canvas.drawOval(head, _fill(body));
     canvas.drawOval(head, _stroke(line, 1.5));
     final stripe = _stroke(dark, 2.4);
@@ -174,14 +197,18 @@ class CatPainter extends CustomPainter {
     canvas.drawLine(const Offset(68.5, 20.5), const Offset(67, 26.5), stripe);
 
     final cheekOp = (emotion == 'shy' || emotion == 'peek') ? 0.95 : 0.7;
-    canvas.drawOval(Rect.fromCenter(center: const Offset(32, 57), width: 13, height: 7.2),
+    canvas.drawOval(
+        Rect.fromCenter(center: const Offset(32, 57), width: 13, height: 7.2),
         _fill(_blush, cheekOp));
-    canvas.drawOval(Rect.fromCenter(center: const Offset(88, 57), width: 13, height: 7.2),
+    canvas.drawOval(
+        Rect.fromCenter(center: const Offset(88, 57), width: 13, height: 7.2),
         _fill(_blush, cheekOp));
 
     _eyes(canvas, body, dark);
 
-    final nose = Path()..addPolygon(const [Offset(56.6, 51.5), Offset(63.4, 51.5), Offset(60, 55)], true);
+    final nose = Path()
+      ..addPolygon(
+          const [Offset(56.6, 51.5), Offset(63.4, 51.5), Offset(60, 55)], true);
     canvas.drawPath(nose, _fill(const Color(0xFFFF6B95)));
     _mouth(canvas);
 
@@ -201,39 +228,59 @@ class CatPainter extends CustomPainter {
         ..close();
       canvas.drawPath(dome, _fill(h));
       canvas.drawPath(dome, _stroke(edge, 1.2));
-      final brim = RRect.fromRectAndRadius(const Rect.fromLTWH(35, 18, 50, 6.5), const Radius.circular(3.2));
+      final brim = RRect.fromRectAndRadius(
+          const Rect.fromLTWH(35, 18, 50, 6.5), const Radius.circular(3.2));
       canvas.drawRRect(brim, _fill(h));
       canvas.drawRRect(brim, _stroke(edge, 1.2));
     }
     if (look.crown) {
       final crown = Path()
         ..addPolygon(const [
-          Offset(42, 23), Offset(47, 6), Offset(54, 16), Offset(60, 3),
-          Offset(66, 16), Offset(73, 6), Offset(78, 23),
+          Offset(42, 23),
+          Offset(47, 6),
+          Offset(54, 16),
+          Offset(60, 3),
+          Offset(66, 16),
+          Offset(73, 6),
+          Offset(78, 23),
         ], true);
       canvas.drawPath(crown, _fill(const Color(0xFFF5A524)));
       canvas.drawPath(crown, _stroke(const Color(0xFFC98211), 1.2));
     }
     if (look.glasses) {
       for (final x in [32.0, 64.0]) {
-        final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, 37.5, 24, 16), const Radius.circular(6.5));
+        final r = RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, 37.5, 24, 16), const Radius.circular(6.5));
         canvas.drawRRect(r, _fill(_ink, 0.88));
         canvas.drawRRect(r, _stroke(_ink, 2.5));
       }
-      canvas.drawLine(const Offset(56, 45), const Offset(64, 45), _stroke(_ink, 3));
+      canvas.drawLine(
+          const Offset(56, 45), const Offset(64, 45), _stroke(_ink, 3));
     }
 
     // ---- нүд дарахад гар нүүрний урд ----
     if (front) _arms(canvas, armL, armR, body, line, front);
 
     if (emotion == 'celebrate') {
-      for (final sp in const [Offset(12, 20), Offset(108, 14), Offset(112, 66), Offset(8, 70), Offset(60, 2)]) {
+      for (final sp in const [
+        Offset(12, 20),
+        Offset(108, 14),
+        Offset(112, 66),
+        Offset(8, 70),
+        Offset(60, 2)
+      ]) {
         _spark(canvas, sp);
       }
     }
-    if (emotion == 'thinking') _mark(canvas, '?', const Offset(96, 8), const Color(0xFF7C5CFC));
-    if (emotion == 'surprised') _mark(canvas, '!', const Offset(98, 8), const Color(0xFFFF6FA5));
-    if (emotion == 'angry') _mark(canvas, '💢', const Offset(92, 6), const Color(0xFFEF4444));
+    if (emotion == 'thinking') {
+      _mark(canvas, '?', const Offset(96, 8), const Color(0xFF7C5CFC));
+    }
+    if (emotion == 'surprised') {
+      _mark(canvas, '!', const Offset(98, 8), const Color(0xFFFF6FA5));
+    }
+    if (emotion == 'angry') {
+      _mark(canvas, '💢', const Offset(92, 6), const Color(0xFFEF4444));
+    }
 
     if (emotion == 'comfort') {
       final heart = Path()
@@ -252,7 +299,10 @@ class CatPainter extends CustomPainter {
 
   void _mark(Canvas canvas, String t, Offset o, Color c) {
     final tp = TextPainter(
-      text: TextSpan(text: t, style: TextStyle(color: c, fontSize: 20, fontWeight: FontWeight.w800)),
+      text: TextSpan(
+          text: t,
+          style:
+              TextStyle(color: c, fontSize: 20, fontWeight: FontWeight.w800)),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, o);
@@ -269,20 +319,25 @@ class CatPainter extends CustomPainter {
     canvas.drawPath(path, _fill(const Color(0xFFFFC93C)));
   }
 
-  void _arms(Canvas canvas, double armL, double armR, Color body, Color line, bool front) {
+  void _arms(Canvas canvas, double armL, double armR, Color body, Color line,
+      bool front) {
     void arm(Offset sh, double deg, int side) {
       canvas.save();
       if (front) canvas.translate(side * 3.0, -8);
       canvas.translate(sh.dx, sh.dy);
       canvas.rotate(deg * math.pi / 180);
       const len = 28.0;
-      canvas.drawLine(Offset.zero, const Offset(0, len - 6), _stroke(line, 12.5));
-      canvas.drawLine(Offset.zero, const Offset(0, len - 6), _stroke(body, 9.5));
+      canvas.drawLine(
+          Offset.zero, const Offset(0, len - 6), _stroke(line, 12.5));
+      canvas.drawLine(
+          Offset.zero, const Offset(0, len - 6), _stroke(body, 9.5));
       canvas.drawCircle(const Offset(0, len - 4), 6.8, _fill(Colors.white));
       canvas.drawCircle(const Offset(0, len - 4), 6.8, _stroke(line, 1.5));
       final f = _stroke(line, 1, opacity: 0.7);
-      canvas.drawLine(const Offset(-2.3, len - 2.5), const Offset(-2.3, len - 0.1), f);
-      canvas.drawLine(const Offset(2.3, len - 2.5), const Offset(2.3, len - 0.1), f);
+      canvas.drawLine(
+          const Offset(-2.3, len - 2.5), const Offset(-2.3, len - 0.1), f);
+      canvas.drawLine(
+          const Offset(2.3, len - 2.5), const Offset(2.3, len - 0.1), f);
       canvas.restore();
     }
 
@@ -327,8 +382,12 @@ class CatPainter extends CustomPainter {
 
   void _eyes(Canvas canvas, Color body, Color dark) {
     void roundEyes({double cy = 46, double ry = 8.5}) {
-      canvas.drawOval(Rect.fromCenter(center: Offset(44, cy), width: 15, height: ry * 2), _fill(_ink));
-      canvas.drawOval(Rect.fromCenter(center: Offset(76, cy), width: 15, height: ry * 2), _fill(_ink));
+      canvas.drawOval(
+          Rect.fromCenter(center: Offset(44, cy), width: 15, height: ry * 2),
+          _fill(_ink));
+      canvas.drawOval(
+          Rect.fromCenter(center: Offset(76, cy), width: 15, height: ry * 2),
+          _fill(_ink));
     }
 
     void shine(double dy, double r1) {
@@ -423,8 +482,18 @@ class CatPainter extends CustomPainter {
         canvas.drawCircle(const Offset(46.5, 49.5), 1.8, w);
         canvas.drawCircle(const Offset(78.5, 49.5), 1.8, w);
         final lids = Path()
-          ..addPolygon(const [Offset(34.5, 35), Offset(53.5, 35), Offset(53.5, 45), Offset(34.5, 48.8)], true)
-          ..addPolygon(const [Offset(66.5, 35), Offset(85.5, 35), Offset(85.5, 48.8), Offset(66.5, 45)], true);
+          ..addPolygon(const [
+            Offset(34.5, 35),
+            Offset(53.5, 35),
+            Offset(53.5, 45),
+            Offset(34.5, 48.8)
+          ], true)
+          ..addPolygon(const [
+            Offset(66.5, 35),
+            Offset(85.5, 35),
+            Offset(85.5, 48.8),
+            Offset(66.5, 45)
+          ], true);
         canvas.drawPath(lids, _fill(body));
         final lp = _stroke(_ink, 1.8);
         canvas.drawLine(const Offset(35.5, 48.4), const Offset(52.5, 44.8), lp);
@@ -449,9 +518,10 @@ class CatPainter extends CustomPainter {
 
   void _mouth(Canvas canvas) {
     final p = _stroke(_ink, 2);
-    Path q(double x1, double y1, double cx, double cy, double x2, double y2) => Path()
-      ..moveTo(x1, y1)
-      ..quadraticBezierTo(cx, cy, x2, y2);
+    Path q(double x1, double y1, double cx, double cy, double x2, double y2) =>
+        Path()
+          ..moveTo(x1, y1)
+          ..quadraticBezierTo(cx, cy, x2, y2);
 
     switch (emotion) {
       case 'excited':
@@ -501,7 +571,8 @@ class CatPainter extends CustomPainter {
         break;
       case 'surprised':
       case 'tired':
-        final o = Rect.fromCenter(center: const Offset(60, 60.5), width: 6.4, height: 8);
+        final o = Rect.fromCenter(
+            center: const Offset(60, 60.5), width: 6.4, height: 8);
         canvas.drawOval(o, _fill(const Color(0xFFB83257)));
         canvas.drawOval(o, _stroke(_ink, 1.6));
         break;
@@ -520,7 +591,8 @@ class CatPainter extends CustomPainter {
   }
 
   void _book(Canvas canvas) {
-    final cover = RRect.fromRectAndRadius(const Rect.fromLTWH(39, 80, 42, 22), const Radius.circular(3));
+    final cover = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(39, 80, 42, 22), const Radius.circular(3));
     canvas.drawRRect(cover, _fill(const Color(0xFFE8A33D)));
     canvas.drawRRect(cover, _stroke(_ink, 1.5));
     final pages = Path()
@@ -533,7 +605,8 @@ class CatPainter extends CustomPainter {
       ..close();
     canvas.drawPath(pages, _fill(const Color(0xFFFFF6D6)));
     canvas.drawPath(pages, _stroke(_ink, 1.2));
-    canvas.drawLine(const Offset(60, 82.5), const Offset(60, 99.5), _stroke(_ink, 1.2));
+    canvas.drawLine(
+        const Offset(60, 82.5), const Offset(60, 99.5), _stroke(_ink, 1.2));
   }
 
   void _cup(Canvas canvas) {
@@ -542,10 +615,12 @@ class CatPainter extends CustomPainter {
       ..quadraticBezierTo(103, 90, 103, 96)
       ..quadraticBezierTo(103, 101, 97, 101);
     canvas.drawPath(handle, _stroke(_ink, 1.8));
-    final cup = RRect.fromRectAndRadius(const Rect.fromLTWH(85, 86, 13, 15), const Radius.circular(3));
+    final cup = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(85, 86, 13, 15), const Radius.circular(3));
     canvas.drawRRect(cup, _fill(Colors.white));
     canvas.drawRRect(cup, _stroke(_ink, 1.5));
-    final top = Rect.fromCenter(center: const Offset(91.5, 86.5), width: 13, height: 3.6);
+    final top = Rect.fromCenter(
+        center: const Offset(91.5, 86.5), width: 13, height: 3.6);
     canvas.drawOval(top, _fill(const Color(0xFF8B5E3C)));
     canvas.drawOval(top, _stroke(_ink, 1));
   }
@@ -585,13 +660,15 @@ class CatAvatar extends StatefulWidget {
   State<CatAvatar> createState() => _CatAvatarState();
 }
 
-class _CatAvatarState extends State<CatAvatar> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+class _CatAvatarState extends State<CatAvatar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
 
   @override
   void initState() {
     super.initState();
+    _c = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 1800));
     if (widget.animate) _c.repeat(reverse: true);
   }
 
@@ -614,7 +691,10 @@ class _CatAvatarState extends State<CatAvatar> with SingleTickerProviderStateMix
     final paint = CustomPaint(
       size: Size.square(widget.size),
       painter: CatPainter(
-          look: look, emotion: widget.emotion, glow: widget.glow, activity: widget.activity),
+          look: look,
+          emotion: widget.emotion,
+          glow: widget.glow,
+          activity: widget.activity),
     );
     return Semantics(
       label: 'Timely аватар (муур)',
@@ -625,7 +705,11 @@ class _CatAvatarState extends State<CatAvatar> with SingleTickerProviderStateMix
             ? AnimatedBuilder(
                 animation: _c,
                 builder: (_, child) => Transform.translate(
-                    offset: Offset(0, -widget.size * 0.02 * Curves.easeInOut.transform(_c.value)),
+                    offset: Offset(
+                        0,
+                        -widget.size *
+                            0.02 *
+                            Curves.easeInOut.transform(_c.value)),
                     child: child),
                 child: paint,
               )

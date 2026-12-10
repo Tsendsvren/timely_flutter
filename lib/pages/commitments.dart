@@ -21,6 +21,7 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
   String start = '18:00';
   String end = '19:30';
   String? editId;
+  int tab = 0; // гар утсан дээр: 0 = жагсаалт, 1 = нэмэх/засах
   Errors err = {};
   String msg = '';
 
@@ -41,9 +42,8 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
   }
 
   double _hours(List<Commitment> list, String t) {
-    final mins = list
-        .where((c) => c.type == t)
-        .fold<int>(0, (a, c) => a + durationMin(c.start, c.end) * c.days.length);
+    final mins = list.where((c) => c.type == t).fold<int>(
+        0, (a, c) => a + durationMin(c.start, c.end) * c.days.length);
     return (mins / 60 * 10).round() / 10;
   }
 
@@ -52,7 +52,9 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
   Future<void> _pickTime(bool isStart) async {
     final cur = isStart ? start : end;
     final init = isTime(cur)
-        ? TimeOfDay(hour: int.parse(cur.substring(0, 2)), minute: int.parse(cur.substring(3)))
+        ? TimeOfDay(
+            hour: int.parse(cur.substring(0, 2)),
+            minute: int.parse(cur.substring(3)))
         : const TimeOfDay(hour: 18, minute: 0);
     final t = await showTimePicker(
       context: context,
@@ -68,7 +70,7 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
     setState(() => isStart ? start = v : end = v);
   }
 
-  void _submit(AppState app) {
+  Future<void> _submit(AppState app) async {
     final errors = validateCommitment(
         title: title.text, type: type, days: days, start: start, end: end);
     setState(() {
@@ -76,10 +78,20 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
       msg = '';
     });
     if (errors.isNotEmpty) return;
+    final confirmed = await confirmAction(
+      context,
+      title: editId != null ? 'Өөрчлөлт хадгалах уу?' : 'Ачаалал нэмэх үү?',
+      message: editId != null
+          ? 'Ачааллын өөрчлөлт хадгалагдана.'
+          : 'Шинэ гадуурх ачаалал нэмэгдэх үү?',
+      confirmLabel: editId != null ? 'Тийм, хадгалах' : 'Тийм, нэмэх',
+    );
+    if (!confirmed || !mounted) return;
     final res = editId != null
         ? app.updateCommitment(editId!,
             title: title.text, type: type, days: days, start: start, end: end)
-        : app.addCommitment(title: title.text, type: type, days: days, start: start, end: end);
+        : app.addCommitment(
+            title: title.text, type: type, days: days, start: start, end: end);
     if (!res.ok) {
       setState(() => msg = res.error!);
       return;
@@ -87,12 +99,14 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
     final wasEdit = editId != null;
     setState(() {
       _reset();
+      tab = 0;
       msg = wasEdit ? 'Өөрчлөлт хадгалагдлаа' : 'Ачаалал нэмэгдлээ';
     });
   }
 
   void _edit(Commitment c) {
     setState(() {
+      tab = 1;
       editId = c.id;
       title.text = c.title;
       type = c.type;
@@ -104,7 +118,15 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
     });
   }
 
-  void _remove(AppState app, String id) {
+  Future<void> _remove(AppState app, String id) async {
+    final confirmed = await confirmAction(
+      context,
+      title: 'Ачаалал устгах уу?',
+      message: 'Сонгосон гадуурх ачаалал устгагдана.',
+      confirmLabel: 'Тийм, устгах',
+      dangerous: true,
+    );
+    if (!confirmed || !mounted) return;
     final r = app.deleteCommitment(id);
     if (!r.ok) {
       setState(() => msg = r.error!);
@@ -134,7 +156,9 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SectionTitle('Бүртгэлтэй ачаалал'),
           if (list.isEmpty)
-            const EmptyState(title: 'Гадуурх ачаалал бүртгээгүй байна.', child: Text('Ажил, клуб, дадлаа нэмээрэй.'))
+            const EmptyState(
+                title: 'Гадуурх ачаалал бүртгээгүй байна.',
+                child: Text('Ажил, клуб, дадлаа нэмээрэй.'))
           else
             for (final c in list)
               Padding(
@@ -146,17 +170,28 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
                     runSpacing: 4,
                     children: [
                       ConstrainedBox(
-                        constraints: const BoxConstraints(minWidth: 140, maxWidth: 320),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(c.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          Text('${c.days.map((d) => dayNames[d]).join(', ')} · ${c.start} – ${c.end}',
-                              style: const TextStyle(color: C.mut, fontSize: 12.5)),
-                        ]),
+                        constraints:
+                            const BoxConstraints(minWidth: 140, maxWidth: 320),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(c.title,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700)),
+                              Text(
+                                  '${c.days.map((d) => dayNames[d]).join(', ')} · ${c.start} – ${c.end}',
+                                  style: const TextStyle(
+                                      color: C.mut, fontSize: 12.5)),
+                            ]),
                       ),
                       Tag(commitmentTypes[c.type]?[0] ?? c.type,
                           tone: commitmentTypes[c.type]?[1] ?? 'pri'),
-                      TextButton(onPressed: () => _edit(c), child: const Text('Засах')),
-                      TextButton(onPressed: () => _remove(app, c.id), child: const Text('Устгах')),
+                      TextButton(
+                          onPressed: () => _edit(c),
+                          child: const Text('Засах')),
+                      TextButton(
+                          onPressed: () => _remove(app, c.id),
+                          child: const Text('Устгах')),
                     ],
                   ),
                 ),
@@ -173,12 +208,18 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
             label: 'Нэр',
             error: err['title'],
             child: AppField(
-                controller: title, error: err['title'], hintText: 'Жишээ: Бокс дасгал')),
+                controller: title,
+                error: err['title'],
+                hintText: 'Жишээ: Бокс дасгал')),
         FieldBox(
           label: 'Төрөл',
           error: err['type'],
           child: Segmented<String>(
-            options: const [('job', 'Ажил'), ('club', 'Клуб'), ('habit', 'Дадал')],
+            options: const [
+              ('job', 'Ажил'),
+              ('club', 'Клуб'),
+              ('habit', 'Дадал')
+            ],
             value: type,
             onChanged: (v) => setState(() => type = v),
           ),
@@ -212,7 +253,8 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
             child: FieldBox(
               label: 'Дуусах',
               error: err['end'],
-              child: OutlinedButton(onPressed: () => _pickTime(false), child: Text(end)),
+              child: OutlinedButton(
+                  onPressed: () => _pickTime(false), child: Text(end)),
             ),
           ),
         ]),
@@ -224,10 +266,12 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
                   onPressed: () => setState(() {
                         _reset();
                         msg = '';
+                        tab = 0;
                       }),
                   child: const Text('Болих')),
             ),
-          FilledButton(onPressed: () => _submit(app), child: const Text('Хадгалах')),
+          FilledButton(
+              onPressed: () => _submit(app), child: const Text('Хадгалах')),
         ]),
       ]),
     );
@@ -240,7 +284,20 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
           sub: 'Ажил, клуб, тогтмол дадлаа бүртгэж төлөвлөгөөнд тусгана',
         ),
         const SizedBox(height: 16),
-        TwoCol(left: left, right: form, leftFlex: 3, rightFlex: 2),
+        // Гар утас: Жагсаалт | Нэмэх (засах) гэсэн 2 таб.
+        SectionTabs(
+          index: tab,
+          onChanged: (i) => setState(() => tab = i),
+          narrowHeader: tab == 0 ? Notice(msg) : null,
+          wide: TwoCol(left: left, right: form, leftFlex: 3, rightFlex: 2),
+          sections: [
+            TabSection('Жагсаалт', left, icon: Icons.list_alt_rounded),
+            TabSection(editId != null ? 'Засах' : 'Нэмэх', form,
+                icon: editId != null
+                    ? Icons.edit_outlined
+                    : Icons.add_circle_outline),
+          ],
+        ),
       ],
     );
   }

@@ -26,6 +26,8 @@ CompanionState? companionFor(AppState app, {int shift = 0, DateTime? now}) {
     grades: app.grades,
     semesters: app.semesters,
     gpaTarget: profile.gpaTarget,
+    gpaTargetCredits: profile.targetCredits ?? 130,
+    gpaTargetSemesters: profile.targetSemesters ?? 9,
     pointsLog: profile.pointsLog,
     shift: shift,
   );
@@ -80,8 +82,11 @@ class _CatCompanionState extends State<CatCompanion> {
     final app = AppScope.of(context);
     final base = companionFor(app, shift: shift);
     if (base == null) return const SizedBox.shrink();
-    final view = widget.overrideState != null ? widget.overrideState!(base) : base;
-    final nextStep = (widget.overrideState != null || widget.hideNextStep) ? null : view.nextStep;
+    final view =
+        widget.overrideState != null ? widget.overrideState!(base) : base;
+    final nextStep = (widget.overrideState != null || widget.hideNextStep)
+        ? null
+        : view.nextStep;
     final bond = view.bond;
 
     return Column(
@@ -105,7 +110,8 @@ class _CatCompanionState extends State<CatCompanion> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(view.line, style: const TextStyle(fontSize: 13.5, height: 1.35)),
+                      Text(view.line,
+                          style: const TextStyle(fontSize: 13.5, height: 1.35)),
                       if (nextStep != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
@@ -151,11 +157,13 @@ class _CatCompanionState extends State<CatCompanion> {
           _Meter(
               label: 'Эрч хүч',
               value: view.energy.text,
-              bar: ProgressBar(value: view.energy.value, max: 100, tone: 'amb')),
+              bar:
+                  ProgressBar(value: view.energy.value, max: 100, tone: 'amb')),
           _Meter(
             label: 'Дотно байдал',
             value: bond.stage.name,
-            bar: ProgressBar(value: bond.progress, max: bond.required, tone: 'blu'),
+            bar: ProgressBar(
+                value: bond.progress, max: bond.required, tone: 'blu'),
             footer:
                 '${bond.next != null ? '"${bond.next!.name}" хүртэл ${bond.required - bond.progress} дотно оноо' : 'Хамгийн дотно түвшин'} · ${bond.days} өдөр хамт',
           ),
@@ -176,7 +184,11 @@ class _Meter extends StatelessWidget {
   final String label, value;
   final Widget bar;
   final String? footer;
-  const _Meter({required this.label, required this.value, required this.bar, this.footer});
+  const _Meter(
+      {required this.label,
+      required this.value,
+      required this.bar,
+      this.footer});
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +201,9 @@ class _Meter extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(label, style: const TextStyle(fontSize: 13)),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              Text(value,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 13)),
             ],
           ),
           const SizedBox(height: 4),
@@ -197,7 +211,8 @@ class _Meter extends StatelessWidget {
           if (footer != null)
             Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(footer!, style: const TextStyle(color: C.mut, fontSize: 12)),
+              child: Text(footer!,
+                  style: const TextStyle(color: C.mut, fontSize: 12)),
             ),
         ],
       ),

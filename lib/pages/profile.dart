@@ -35,7 +35,7 @@ class _ProfilePageState extends State<ProfilePage> {
     super.dispose();
   }
 
-  void _submit(AppState app) {
+  Future<void> _submit(AppState app) async {
     final er = validateProfile(name.text, email.text);
     setState(() {
       err = er;
@@ -43,6 +43,13 @@ class _ProfilePageState extends State<ProfilePage> {
       msg = '';
     });
     if (er.isNotEmpty) return;
+    final confirmed = await confirmAction(
+      context,
+      title: 'Өөрчлөлт хадгалах уу?',
+      message: 'Профайлын нэр болон имэйл шинэчлэгдэнэ.',
+      confirmLabel: 'Тийм, хадгалах',
+    );
+    if (!confirmed || !mounted) return;
     final r = app.updateProfile(name: name.text, email: email.text);
     setState(() {
       if (!r.ok) {
@@ -85,89 +92,118 @@ class _ProfilePageState extends State<ProfilePage> {
         FieldBox(
           label: 'Эрх (role)',
           child: TextField(
-              enabled: false, controller: TextEditingController(text: user.role)),
+              enabled: false,
+              controller: TextEditingController(text: user.role)),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           OutlinedButton(
-            onPressed: () {
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              final confirmed = await confirmAction(
+                context,
+                title: 'Гарах уу?',
+                message: 'Системээс гарахыг хүсэж байна уу?',
+                confirmLabel: 'Тийм, гарах',
+                dangerous: true,
+              );
+              if (!confirmed || !mounted) return;
               app.logout();
-              Navigator.of(context).pushNamedAndRemoveUntil('/authenticate', (_) => false);
+              navigator.pushNamedAndRemoveUntil('/authenticate', (_) => false);
             },
             child: const Text('Гарах'),
           ),
           const SizedBox(width: 8),
-          FilledButton(onPressed: () => _submit(app), child: const Text('Хадгалах')),
+          FilledButton(
+              onPressed: () => _submit(app), child: const Text('Хадгалах')),
         ]),
       ]),
     );
 
+    final avatarCard = CardBox(
+      child: Column(children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+              color: C.bg, borderRadius: BorderRadius.circular(14)),
+          child: CatAvatar(items: equipped, size: 170),
+        ),
+        const SizedBox(height: 8),
+        Text(
+            'Одоо өмсөж буй: ${equipped.isEmpty ? 'юу ч үгүй' : equipped.map((i) => i.name).join(', ')}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: C.mut, fontSize: 12.5)),
+      ]),
+    );
+
+    final logCard = CardBox(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SectionTitle('Яагаад оноо авсан бэ?'),
+        if (log.isEmpty)
+          const Text('Онооны түүх одоогоор алга.',
+              style: TextStyle(color: C.mut, fontSize: 13))
+        else
+          for (final e in log)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: RowItem(
+                child: Row(children: [
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(e.reason,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(e.date,
+                              style: const TextStyle(
+                                  color: C.mut, fontSize: 12.5)),
+                        ]),
+                  ),
+                  Text('+${e.amount}',
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ),
+      ]),
+    );
+
+    final ownedCard = CardBox(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SectionTitle('Худалдаж авсан зүйлс'),
+        if (owned.isEmpty)
+          const EmptyState(
+              title: 'Одоогоор зүйл алга',
+              child: Text('Дэлгүүрээс оноогоор хувцас аваарай.'))
+        else
+          for (final i in owned)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: RowItem(
+                child: Row(children: [
+                  CatAvatar(items: [i], size: 40),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: Text(i.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700))),
+                  profile.equipped.contains(i.id)
+                      ? FilledButton.tonal(
+                          onPressed: () => app.toggleEquip(i.id),
+                          child: const Text('✓ Өмссөн'))
+                      : OutlinedButton(
+                          onPressed: () => app.toggleEquip(i.id),
+                          child: const Text('Өмсөх')),
+                ]),
+              ),
+            ),
+      ]),
+    );
+
     final side = Column(children: [
-      CardBox(
-        child: Column(children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(14)),
-            child: CatAvatar(items: equipped, size: 170),
-          ),
-          const SizedBox(height: 8),
-          Text(
-              'Одоо өмсөж буй: ${equipped.isEmpty ? 'юу ч үгүй' : equipped.map((i) => i.name).join(', ')}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: C.mut, fontSize: 12.5)),
-        ]),
-      ),
+      avatarCard,
       const SizedBox(height: 16),
-      CardBox(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SectionTitle('Яагаад оноо авсан бэ?'),
-          if (log.isEmpty)
-            const Text('Онооны түүх одоогоор алга.', style: TextStyle(color: C.mut, fontSize: 13))
-          else
-            for (final e in log)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: RowItem(
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(e.reason, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        Text(e.date, style: const TextStyle(color: C.mut, fontSize: 12.5)),
-                      ]),
-                    ),
-                    Text('+${e.amount}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-              ),
-        ]),
-      ),
+      logCard,
       const SizedBox(height: 16),
-      CardBox(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SectionTitle('Худалдаж авсан зүйлс'),
-          if (owned.isEmpty)
-            const EmptyState(
-                title: 'Одоогоор зүйл алга',
-                child: Text('Дэлгүүрээс оноогоор хувцас аваарай.'))
-          else
-            for (final i in owned)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: RowItem(
-                  child: Row(children: [
-                    CatAvatar(items: [i], size: 40),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: Text(i.name, style: const TextStyle(fontWeight: FontWeight.w700))),
-                    profile.equipped.contains(i.id)
-                        ? FilledButton.tonal(
-                            onPressed: () => app.toggleEquip(i.id), child: const Text('✓ Өмссөн'))
-                        : OutlinedButton(
-                            onPressed: () => app.toggleEquip(i.id), child: const Text('Өмсөх')),
-                  ]),
-                ),
-              ),
-        ]),
-      ),
+      ownedCard,
     ]);
 
     return Column(
@@ -177,7 +213,24 @@ class _ProfilePageState extends State<ProfilePage> {
             title: 'Профайл & Аватар тохиргоо',
             sub: 'Хувийн мэдээллээ засаж, худалдаж авсан хувцсаа өмсүүлнэ'),
         const SizedBox(height: 16),
-        TwoCol(left: form, right: side, leftFlex: 1, rightFlex: 1),
+        // Гар утас: Мэдээлэл | Аватар | Оноо гэсэн 3 таб.
+        SectionTabs(
+          index: app.profileTabIndex,
+          onChanged: (i) => app.setProfileTab(i),
+          wide: TwoCol(left: form, right: side, leftFlex: 1, rightFlex: 1),
+          sections: [
+            TabSection('Мэдээлэл', form, icon: Icons.person_outline),
+            TabSection(
+                'Аватар',
+                Column(children: [
+                  avatarCard,
+                  const SizedBox(height: 16),
+                  ownedCard
+                ]),
+                icon: Icons.pets_outlined),
+            TabSection('Оноо', logCard, icon: Icons.star_outline_rounded),
+          ],
+        ),
       ],
     );
   }

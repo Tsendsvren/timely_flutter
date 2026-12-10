@@ -105,7 +105,8 @@ class NotFoundPage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('404', style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800)),
+          const Text('404',
+              style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800)),
           const Text('Хуудас олдсонгүй'),
           const SizedBox(height: 12),
           FilledButton(

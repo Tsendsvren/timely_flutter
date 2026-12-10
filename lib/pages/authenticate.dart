@@ -34,27 +34,42 @@ _Reaction _reaction({
 
   if (focus == 'password' || focus == 'confirm') {
     final val = focus == 'password' ? v['password']! : v['confirm']!;
-    if (!peeking) return const _Reaction('shy', 'Нүдээ дарлаа, би юу ч харахгүй шүү 🙈');
+    if (!peeking) {
+      return const _Reaction('shy', 'Нүдээ дарлаа, би юу ч харахгүй шүү 🙈');
+    }
     if (focus == 'confirm' && v['confirm']!.isNotEmpty) {
       return v['confirm'] == v['password']
-          ? const _Reaction('peek', 'Хөөх, нэг шагайчихлаа. Хоёулаа таарч байна 👀')
-          : const _Reaction('peek', 'Нэг шагайхад хоёр нууц үг таарахгүй байна шүү 👀');
+          ? const _Reaction(
+              'peek', 'Хөөх, нэг шагайчихлаа. Хоёулаа таарч байна 👀')
+          : const _Reaction(
+              'peek', 'Нэг шагайхад хоёр нууц үг таарахгүй байна шүү 👀');
     }
-    if (val.isEmpty) return const _Reaction('peek', 'Юу ч бичээгүй байна шүү 👀');
+    if (val.isEmpty) {
+      return const _Reaction('peek', 'Юу ч бичээгүй байна шүү 👀');
+    }
     if (focus == 'password' && val.length < 8) {
-      return const _Reaction('peek', 'Шагайгаад харчлаа, нууц үг богино юмаа. 8+ тэмдэгт хэрэгтэй 👀');
+      return const _Reaction('peek',
+          'Шагайгаад харчлаа, нууц үг богино юмаа. 8+ тэмдэгт хэрэгтэй 👀');
     }
-    return const _Reaction('peek', 'Нэг шагайчихлаа, сайн нууц үг байна. Хэнд ч хэлэхгүй 🤫');
+    return const _Reaction(
+        'peek', 'Нэг шагайчихлаа, сайн нууц үг байна. Хэнд ч хэлэхгүй 🤫');
   }
 
   if (focus == 'name') {
-    if (name.isEmpty) return const _Reaction('happy', 'Чамайг юу гэж дуудах вэ?');
-    if (name.length < 2) return const _Reaction('happy', 'Нэр чинь жаахан богино юмаа…');
-    return _Reaction('excited', 'Аан, нэр чинь $first юм уу? Сайхан нэр байна!');
+    if (name.isEmpty) {
+      return const _Reaction('happy', 'Чамайг юу гэж дуудах вэ?');
+    }
+    if (name.length < 2) {
+      return const _Reaction('happy', 'Нэр чинь жаахан богино юмаа…');
+    }
+    return _Reaction(
+        'excited', 'Аан, нэр чинь $first юм уу? Сайхан нэр байна!');
   }
 
   if (focus == 'email') {
-    if (email.isEmpty) return const _Reaction('happy', 'Имэйлээ бич, би шалгаад өгье.');
+    if (email.isEmpty) {
+      return const _Reaction('happy', 'Имэйлээ бич, би шалгаад өгье.');
+    }
     if (isEmail(email)) {
       return isLogin
           ? _Reaction('excited', 'Аан, $local сайн уу? Тавтай морил!')
@@ -63,19 +78,24 @@ _Reaction _reaction({
     if (!email.contains('@')) {
       return const _Reaction('happy', 'Имэйл чинь @ тэмдэггүй байна шүү…');
     }
-    return const _Reaction('happy', '@-ийн ард домэйнээ бич (жишээ нь must.edu.mn).');
+    return const _Reaction(
+        'happy', '@-ийн ард домэйнээ бич (жишээ нь must.edu.mn).');
   }
 
-  if (serverErr.isNotEmpty) return _Reaction('sad', '$serverErr. Дахин оролдоод үз.');
+  if (serverErr.isNotEmpty) {
+    return _Reaction('sad', '$serverErr. Дахин оролдоод үз.');
+  }
   if (err.containsKey('email') ||
       (touched.contains('email') && email.isNotEmpty && !isEmail(email))) {
     return const _Reaction('sad', 'Имэйл чинь буруу бичигдсэн юм биш үү?');
   }
   if (err.containsKey('password')) {
-    return const _Reaction('sad', 'Нууц үг 8-аас дээш тэмдэгттэй байх ёстой шүү.');
+    return const _Reaction(
+        'sad', 'Нууц үг 8-аас дээш тэмдэгттэй байх ёстой шүү.');
   }
   if (err.containsKey('confirm')) {
-    return const _Reaction('sad', 'Хоёр нууц үг таарахгүй байна, дахин нягтлаарай.');
+    return const _Reaction(
+        'sad', 'Хоёр нууц үг таарахгүй байна, дахин нягтлаарай.');
   }
   if (err.containsKey('name')) {
     return const _Reaction('sad', 'Нэрээ оруулахаа мартчихсан бололтой.');
@@ -172,7 +192,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     super.dispose();
   }
 
-  Map<String, String> get _v => {for (final e in c.entries) e.key: e.value.text};
+  Map<String, String> get _v =>
+      {for (final e in c.entries) e.key: e.value.text};
 
   void _switch(bool login) {
     if (login == isLogin) return;
@@ -208,7 +229,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     final app = AppScope.of(context);
     final res = isLogin
         ? app.login(v['email']!, v['password']!)
-        : app.signup(name: v['name']!, email: v['email']!, password: v['password']!);
+        : app.signup(
+            name: v['name']!, email: v['email']!, password: v['password']!);
     setState(() => busy = false);
     if (!res.ok) {
       setState(() {
@@ -238,7 +260,11 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
           prefixIcon: const Icon(Icons.lock_outline, size: 20),
           suffixIcon: IconButton(
             tooltip: shown ? 'Нууц үг нуух' : 'Нууц үг харуулах',
-            icon: Icon(shown ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
+            icon: Icon(
+                shown
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20),
             onPressed: toggle,
           ),
           enabledBorder: err[key] != null
@@ -256,20 +282,22 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     final app = AppScope.of(context);
     if (app.user != null && !success) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+        if (mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+        }
       });
     }
     final r = success
         ? const _Reaction('celebrate', 'Амжилттай! Тавтай морил 🎉')
         : _reaction(
-      isLogin: isLogin,
-      focus: focus,
-      v: _v,
-      err: err,
-      serverErr: serverErr,
-      touched: touched,
-      peeking: peeking,
-    );
+            isLogin: isLogin,
+            focus: focus,
+            v: _v,
+            err: err,
+            serverErr: serverErr,
+            touched: touched,
+            peeking: peeking,
+          );
 
     final panel = Container(
       width: double.infinity,
@@ -284,8 +312,12 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text('Timo · Timely',
-              style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-          const Text('Plan · Focus · Achieve', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700)),
+          const Text('Plan · Focus · Achieve',
+              style: TextStyle(color: Colors.white70, fontSize: 12.5)),
           const SizedBox(height: 14),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
@@ -300,16 +332,24 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
             ),
           ),
           const SizedBox(height: 8),
-          CatAvatar(lookOverride: _catLook, emotion: r.emotion, size: 200, animate: true),
+          CatAvatar(
+              lookOverride: _catLook,
+              emotion: r.emotion,
+              size: 200,
+              animate: true),
           const SizedBox(height: 8),
           Text(isLogin ? 'Сайн байна уу!' : 'Тавтай морил!',
-              style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700)),
           Text(isLogin ? 'Шинэ хэрэглэгч үү?' : 'Аль хэдийн бүртгэлтэй юу?',
               style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 8),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white, side: const BorderSide(color: Colors.white)),
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white)),
             onPressed: () => _switch(!isLogin),
             child: Text(isLogin ? 'Бүртгүүлэх' : 'Нэвтрэх'),
           ),
@@ -323,7 +363,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх',
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              style:
+                  const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
           const SizedBox(height: 14),
           ErrorBanner(serverErr),
           if (!isLogin)
@@ -333,7 +374,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
               child: TextField(
                 controller: c['name'],
                 focusNode: nodes['name'],
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.person_outline, size: 20)),
+                decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.person_outline, size: 20)),
               ),
             ),
           FieldBox(
@@ -343,10 +385,12 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
               controller: c['email'],
               focusNode: nodes['email'],
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.mail_outline, size: 20)),
+              decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.mail_outline, size: 20)),
             ),
           ),
-          _pwField('password', 'Нууц үг', showPw, () => setState(() => showPw = !showPw)),
+          _pwField('password', 'Нууц үг', showPw,
+              () => setState(() => showPw = !showPw)),
           if (!isLogin)
             _pwField('confirm', 'Нууц үг давтах', showConfirm,
                 () => setState(() => showConfirm = !showConfirm)),
@@ -355,12 +399,15 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
             child: GradientButton(
               expand: true,
               onPressed: busy ? null : _submit,
-              child: Text(busy ? 'Түр хүлээнэ үү…' : (isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх')),
+              child: Text(busy
+                  ? 'Түр хүлээнэ үү…'
+                  : (isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх')),
             ),
           ),
           const SizedBox(height: 16),
           const Center(
-              child: Text('эсвэл social хаягаар', style: TextStyle(color: C.mut, fontSize: 12.5))),
+              child: Text('эсвэл social хаягаар',
+                  style: TextStyle(color: C.mut, fontSize: 12.5))),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -377,7 +424,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
           if (socialMessage.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(socialMessage, style: const TextStyle(color: C.mut, fontSize: 12.5)),
+              child: Text(socialMessage,
+                  style: const TextStyle(color: C.mut, fontSize: 12.5)),
             ),
           const SizedBox(height: 14),
           const Text(
@@ -411,7 +459,9 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
           return SingleChildScrollView(
             padding: EdgeInsets.all(wide ? 32 : 0),
             child: Center(
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 980), child: card),
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 980),
+                  child: card),
             ),
           );
         }),

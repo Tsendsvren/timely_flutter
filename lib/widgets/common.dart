@@ -1,12 +1,14 @@
 // components/ui.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'theme.dart';
 
 class PageHeader extends StatelessWidget {
   final String title;
   final String? sub;
   final List<Widget> actions;
-  const PageHeader({super.key, required this.title, this.sub, this.actions = const []});
+  const PageHeader(
+      {super.key, required this.title, this.sub, this.actions = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,8 @@ class PageHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: C.ink)),
+                  style: const TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.w700, color: C.ink)),
               if (sub != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
@@ -31,7 +34,8 @@ class PageHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (actions.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: actions),
+        if (actions.isNotEmpty)
+          Wrap(spacing: 8, runSpacing: 8, children: actions),
       ],
     );
   }
@@ -61,7 +65,12 @@ class CardBox extends StatelessWidget {
         border: borderless ? null : Border.all(color: C.line),
         boxShadow: borderless
             ? null
-            : [BoxShadow(color: C.pri.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, 6))],
+            : [
+                BoxShadow(
+                    color: C.pri.withValues(alpha: 0.06),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6))
+              ],
       ),
       child: child,
     );
@@ -82,7 +91,10 @@ class SectionTitle extends StatelessWidget {
         children: [
           Flexible(
               child: Text(text,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink))),
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: C.ink))),
           if (trailing != null) trailing!,
         ],
       ),
@@ -122,9 +134,11 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(color: toneBg(tone), borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(
+          color: toneBg(tone), borderRadius: BorderRadius.circular(99)),
       child: Text(text,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: toneFg(tone))),
+          style: TextStyle(
+              fontSize: 12, fontWeight: FontWeight.w600, color: toneFg(tone))),
     );
   }
 }
@@ -132,7 +146,8 @@ class Tag extends StatelessWidget {
 class ProgressBar extends StatelessWidget {
   final num value, max;
   final String tone;
-  const ProgressBar({super.key, required this.value, this.max = 100, this.tone = 'pri'});
+  const ProgressBar(
+      {super.key, required this.value, this.max = 100, this.tone = 'pri'});
 
   @override
   Widget build(BuildContext context) {
@@ -160,10 +175,42 @@ class ErrorBanner extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.redL, borderRadius: BorderRadius.circular(10)),
-      child: Text(text!, style: const TextStyle(color: C.red, fontWeight: FontWeight.w500)),
+      decoration:
+          BoxDecoration(color: C.redL, borderRadius: BorderRadius.circular(10)),
+      child: Text(text!,
+          style: const TextStyle(color: C.red, fontWeight: FontWeight.w500)),
     );
   }
+}
+
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String confirmLabel = 'Тийм',
+  bool dangerous = false,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Үгүй'),
+        ),
+        FilledButton(
+          style:
+              dangerous ? FilledButton.styleFrom(backgroundColor: C.red) : null,
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return result == true;
 }
 
 class Notice extends StatelessWidget {
@@ -177,8 +224,10 @@ class Notice extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.grnL, borderRadius: BorderRadius.circular(10)),
-      child: Text(text!, style: const TextStyle(color: C.grn, fontWeight: FontWeight.w500)),
+      decoration:
+          BoxDecoration(color: C.grnL, borderRadius: BorderRadius.circular(10)),
+      child: Text(text!,
+          style: const TextStyle(color: C.grn, fontWeight: FontWeight.w500)),
     );
   }
 }
@@ -189,7 +238,12 @@ class FieldBox extends StatelessWidget {
   final String? error;
   final String? hint;
   final Widget child;
-  const FieldBox({super.key, required this.label, this.error, this.hint, required this.child});
+  const FieldBox(
+      {super.key,
+      required this.label,
+      this.error,
+      this.hint,
+      required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -198,18 +252,22 @@ class FieldBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(label,
+              style:
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 5),
           child,
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(error!, style: const TextStyle(color: C.red, fontSize: 12.5)),
+              child: Text(error!,
+                  style: const TextStyle(color: C.red, fontSize: 12.5)),
             )
           else if (hint != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(hint!, style: const TextStyle(color: C.mut, fontSize: 12.5)),
+              child: Text(hint!,
+                  style: const TextStyle(color: C.mut, fontSize: 12.5)),
             ),
         ],
       ),
@@ -223,6 +281,7 @@ class AppField extends StatelessWidget {
   final String? error;
   final String? hintText;
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
   final bool obscure;
   final int maxLines;
   final bool enabled;
@@ -235,6 +294,7 @@ class AppField extends StatelessWidget {
     this.error,
     this.hintText,
     this.keyboardType,
+    this.inputFormatters,
     this.obscure = false,
     this.maxLines = 1,
     this.enabled = true,
@@ -252,6 +312,7 @@ class AppField extends StatelessWidget {
       obscureText: obscure,
       maxLines: obscure ? 1 : maxLines,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hintText,
@@ -271,7 +332,11 @@ class Segmented<T> extends StatelessWidget {
   final List<(T, String)> options;
   final T value;
   final ValueChanged<T> onChanged;
-  const Segmented({super.key, required this.options, required this.value, required this.onChanged});
+  const Segmented(
+      {super.key,
+      required this.options,
+      required this.value,
+      required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +351,8 @@ class Segmented<T> extends StatelessWidget {
             onSelected: (_) => onChanged(o.$1),
             selectedColor: C.priL,
             labelStyle: TextStyle(
-                color: value == o.$1 ? C.pri : C.mut, fontWeight: FontWeight.w600),
+                color: value == o.$1 ? C.pri : C.mut,
+                fontWeight: FontWeight.w600),
             side: BorderSide(color: value == o.$1 ? C.pri : C.line),
             showCheckmark: false,
           ),
@@ -319,17 +385,22 @@ class StatCard extends StatelessWidget {
               width: 40,
               height: 40,
               margin: const EdgeInsets.only(right: 12),
-              decoration: BoxDecoration(color: toneBg(tone), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                  color: toneBg(tone), borderRadius: BorderRadius.circular(12)),
               child: Icon(icon, color: toneFg(tone), size: 20),
             ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: C.mut, fontSize: 12.5)),
-                Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                Text(label,
+                    style: const TextStyle(color: C.mut, fontSize: 12.5)),
+                Text(value,
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.w700)),
                 if (hint != null)
-                  Text(hint!, style: const TextStyle(color: C.mut, fontSize: 12)),
+                  Text(hint!,
+                      style: const TextStyle(color: C.mut, fontSize: 12)),
               ],
             ),
           ),
@@ -371,7 +442,8 @@ class TwoCol extends StatelessWidget {
   }
 }
 
-/// Тоон статистикийн мөр (2-3 карт).
+/// Тоон статистикийн мөр (2-3 карт). Нарийн дэлгэц дээр хэвтээ гүйлгэдэг
+/// нягт мөр болгож, босоо зайг хэмнэнэ.
 class StatsRow extends StatelessWidget {
   final List<Widget> children;
   const StatsRow({super.key, required this.children});
@@ -379,7 +451,25 @@ class StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 640 ? children.length : 1;
+      if (c.maxWidth < 640 && children.length > 1) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < children.length; i++)
+                  Padding(
+                    padding: EdgeInsets.only(
+                        right: i == children.length - 1 ? 0 : 10),
+                    child: SizedBox(width: 190, child: children[i]),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }
+      final cols = children.length;
       final w = (c.maxWidth - (cols - 1) * 12) / cols;
       return Wrap(
         spacing: 12,
@@ -427,7 +517,6 @@ const Map<String, List<String>> commitmentTypes = {
   'habit': ['Дадал', 'grn'],
 };
 
-
 /// Градиент акцент бүхий дугуй үндсэн товч (A+D загвар).
 class GradientButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -435,7 +524,11 @@ class GradientButton extends StatelessWidget {
   final IconData? icon;
   final bool expand;
   const GradientButton(
-      {super.key, required this.onPressed, required this.child, this.icon, this.expand = false});
+      {super.key,
+      required this.onPressed,
+      required this.child,
+      this.icon,
+      this.expand = false});
 
   @override
   Widget build(BuildContext context) {
@@ -449,7 +542,10 @@ class GradientButton extends StatelessWidget {
             gradient: C.gradient,
             borderRadius: BorderRadius.circular(99),
             boxShadow: [
-              BoxShadow(color: C.pri.withValues(alpha: 0.32), blurRadius: 14, offset: const Offset(0, 6))
+              BoxShadow(
+                  color: C.pri.withValues(alpha: 0.32),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6))
             ],
           ),
           child: InkWell(
@@ -461,9 +557,13 @@ class GradientButton extends StatelessWidget {
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (icon != null) ...[Icon(icon, color: Colors.white, size: 18), const SizedBox(width: 8)],
+                  if (icon != null) ...[
+                    Icon(icon, color: Colors.white, size: 18),
+                    const SizedBox(width: 8)
+                  ],
                   DefaultTextStyle.merge(
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w700),
                       child: child),
                 ],
               ),
@@ -473,5 +573,205 @@ class GradientButton extends StatelessWidget {
       ),
     );
     return expand ? SizedBox(width: double.infinity, child: btn) : btn;
+  }
+}
+
+/// SectionTabs-ийн нэг хэсэг.
+class TabSection {
+  final String label;
+  final IconData? icon;
+  final Widget child;
+  const TabSection(this.label, this.child, {this.icon});
+}
+
+/// Нарийн дэлгэц (гар утас) дээр урт хуудсыг хэсэг хэсгээр нь табаар
+/// (нэг дор нэг хэсгийг) харуулна. Өргөн дэлгэц дээр `wide` (хуучин
+/// зохион байгуулалт) хэвээр харагдана.
+///
+/// `index` + `onChanged` өгвөл хуудас таб-аа өөрөө удирдана.
+/// `narrowHeader` нь зөвхөн нарийн дэлгэц дээр таб-уудын дээр гарна.
+class SectionTabs extends StatefulWidget {
+  final List<TabSection> sections;
+  final Widget? wide;
+  final Widget? narrowHeader;
+  final double breakpoint;
+  final int? index;
+  final ValueChanged<int>? onChanged;
+  const SectionTabs({
+    super.key,
+    required this.sections,
+    this.wide,
+    this.narrowHeader,
+    this.breakpoint = 860,
+    this.index,
+    this.onChanged,
+  });
+
+  @override
+  State<SectionTabs> createState() => _SectionTabsState();
+}
+
+class _SectionTabsState extends State<SectionTabs> {
+  int _i = 0;
+
+  int get _cur =>
+      (widget.index ?? _i).clamp(0, widget.sections.length - 1).toInt();
+
+  void _set(int i) {
+    if (widget.index == null) setState(() => _i = i);
+    widget.onChanged?.call(i);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      if (widget.wide != null && c.maxWidth >= widget.breakpoint) {
+        return widget.wide!;
+      }
+      final cur = _cur;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.narrowHeader != null) ...[
+            widget.narrowHeader!,
+            const SizedBox(height: 12),
+          ],
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: C.card,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: C.line),
+            ),
+            child: Row(children: [
+              for (var i = 0; i < widget.sections.length; i++)
+                Expanded(
+                  child: _TabPill(
+                    section: widget.sections[i],
+                    selected: i == cur,
+                    onTap: () => _set(i),
+                  ),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            child: KeyedSubtree(
+              key: ValueKey(cur),
+              child: widget.sections[cur].child,
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+class _TabPill extends StatelessWidget {
+  final TabSection section;
+  final bool selected;
+  final VoidCallback onTap;
+  const _TabPill(
+      {required this.section, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : C.mut;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        decoration: BoxDecoration(
+          gradient: selected ? C.gradient : null,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (section.icon != null) ...[
+              Icon(section.icon, size: 16, color: fg),
+              const SizedBox(width: 5),
+            ],
+            Text(section.label,
+                maxLines: 1,
+                style: TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600, color: fg)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Дарахад дэлгэрдэг/хураагддаг карт. Ховор хэрэглэдэг эсвэл урт
+/// агуулгыг анхнаасаа нууж, дэлгэцийг богиносгоход ашиглана.
+class CollapseCard extends StatefulWidget {
+  final String title;
+  final Widget? badge;
+  final Widget child;
+  final bool initiallyExpanded;
+  const CollapseCard({
+    super.key,
+    required this.title,
+    required this.child,
+    this.badge,
+    this.initiallyExpanded = true,
+  });
+
+  @override
+  State<CollapseCard> createState() => _CollapseCardState();
+}
+
+class _CollapseCardState extends State<CollapseCard> {
+  late bool _open = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    return CardBox(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(children: [
+                Expanded(
+                  child: Text(widget.title,
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: C.ink)),
+                ),
+                if (widget.badge != null) ...[
+                  widget.badge!,
+                  const SizedBox(width: 6)
+                ],
+                AnimatedRotation(
+                  turns: _open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: const Icon(Icons.expand_more, color: C.mut),
+                ),
+              ]),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 180),
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: widget.child,
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
   }
 }

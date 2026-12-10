@@ -56,7 +56,8 @@ class _TaskFormPageState extends State<TaskFormPage> {
   }
 
   Future<void> _pickDate() async {
-    final base = isDate(deadline) ? DateTime.parse(deadline) : DateTime.parse(today);
+    final base =
+        isDate(deadline) ? DateTime.parse(deadline) : DateTime.parse(today);
     final d = await showDatePicker(
       context: context,
       initialDate: base,
@@ -69,7 +70,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
     }
   }
 
-  void _submit(AppState app) {
+  Future<void> _submit(AppState app) async {
     setState(() => formError = '');
     final errs = validateTask(
       title: title.text,
@@ -81,6 +82,15 @@ class _TaskFormPageState extends State<TaskFormPage> {
     );
     setState(() => errors = errs);
     if (errs.isNotEmpty) return;
+    final confirmed = await confirmAction(
+      context,
+      title: isEdit ? 'Өөрчлөлт хадгалах уу?' : 'Даалгавар нэмэх үү?',
+      message: isEdit
+          ? 'Оруулсан өөрчлөлтүүд хадгалагдана.'
+          : 'Шинэ даалгавар нэмэгдэх үү?',
+      confirmLabel: isEdit ? 'Тийм, хадгалах' : 'Тийм, нэмэх',
+    );
+    if (!confirmed || !mounted) return;
     final res = isEdit
         ? app.updateTask(widget.taskId!,
             title: title.text,
@@ -115,7 +125,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
         content: Text(
             '«${title.text.isEmpty ? 'Нэргүй даалгавар' : title.text}» устгагдах ба холбоотой study block-ууд мөн planner-аас арилна. Энэ үйлдлийг буцаах боломжгүй.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Болих')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Болих')),
           FilledButton(
               style: FilledButton.styleFrom(backgroundColor: C.red),
               onPressed: () => Navigator.pop(c, true),
@@ -139,15 +151,18 @@ class _TaskFormPageState extends State<TaskFormPage> {
         final existsForOther = app.allTasks.any((t) => t.id == widget.taskId);
         return CardBox(
           color: C.ambL,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
                 existsForOther
                     ? 'Энэ даалгаварт хандах эрхгүй (403)'
                     : 'Даалгавар олдсонгүй (404)',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             OutlinedButton(
-                onPressed: () => Navigator.of(context).pushReplacementNamed('/planner'),
+                onPressed: () =>
+                    Navigator.of(context).pushReplacementNamed('/planner'),
                 child: const Text('Planner руу буцах')),
           ]),
         );
@@ -155,8 +170,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
       _load(app);
     }
 
-    final completed =
-        isEdit && app.tasks.where((t) => t.id == widget.taskId).first.status == 'completed';
+    final completed = isEdit &&
+        app.tasks.where((t) => t.id == widget.taskId).first.status ==
+            'completed';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +199,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
                 Wrap(spacing: 12, runSpacing: 0, children: [
                   SizedBox(
                       width: 300,
-                      child: FieldBox(label: 'Хичээл', child: AppField(controller: course))),
+                      child: FieldBox(
+                          label: 'Хичээл',
+                          child: AppField(controller: course))),
                   SizedBox(
                     width: 300,
                     child: FieldBox(
@@ -208,7 +226,8 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       child: OutlinedButton.icon(
                         onPressed: _pickDate,
                         icon: const Icon(Icons.event, size: 18),
-                        label: Text(deadline.isEmpty ? 'Огноо сонгох' : deadline),
+                        label:
+                            Text(deadline.isEmpty ? 'Огноо сонгох' : deadline),
                       ),
                     ),
                   ),
@@ -234,7 +253,8 @@ class _TaskFormPageState extends State<TaskFormPage> {
                           for (final p in _priorities)
                             DropdownMenuItem(value: p.$1, child: Text(p.$2)),
                         ],
-                        onChanged: (v) => setState(() => priority = v ?? priority),
+                        onChanged: (v) =>
+                            setState(() => priority = v ?? priority),
                       ),
                     ),
                   ),
@@ -246,10 +266,22 @@ class _TaskFormPageState extends State<TaskFormPage> {
                 Row(children: [
                   if (isEdit)
                     OutlinedButton(
-                        onPressed: () => _delete(app), child: const Text('Устгах')),
+                        onPressed: () => _delete(app),
+                        child: const Text('Устгах')),
                   const Spacer(),
                   OutlinedButton(
-                      onPressed: () => Navigator.of(context).pushReplacementNamed('/planner'),
+                      onPressed: () async {
+                        final navigator = Navigator.of(context);
+                        final confirmed = await confirmAction(
+                          context,
+                          title: 'Хуудаснаас гарах уу?',
+                          message: 'Хадгалаагүй өөрчлөлтүүд алдагдана.',
+                          confirmLabel: 'Тийм, гарах',
+                          dangerous: true,
+                        );
+                        if (!confirmed || !mounted) return;
+                        navigator.pushReplacementNamed('/planner');
+                      },
                       child: const Text('Болих')),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -267,19 +299,24 @@ class _TaskFormPageState extends State<TaskFormPage> {
             child: completed
                 ? const Notice('Даалгавар дууссан')
                 : CardBox(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text(
-                          'Дуусгасан гэж тэмдэглэхэд ач холбогдол болон deadline-аас хамаарсан оноо авна.',
-                          style: TextStyle(color: C.mut, fontSize: 13)),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: () {
-                          final r = app.completeTask(widget.taskId!);
-                          if (r.ok) Navigator.of(context).pushReplacementNamed('/planner');
-                        },
-                        child: const Text('Даалгавар дуусгах'),
-                      ),
-                    ]),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                              'Дуусгасан гэж тэмдэглэхэд ач холбогдол болон deadline-аас хамаарсан оноо авна.',
+                              style: TextStyle(color: C.mut, fontSize: 13)),
+                          const SizedBox(height: 8),
+                          FilledButton(
+                            onPressed: () {
+                              final r = app.completeTask(widget.taskId!);
+                              if (r.ok) {
+                                Navigator.of(context)
+                                    .pushReplacementNamed('/planner');
+                              }
+                            },
+                            child: const Text('Даалгавар дуусгах'),
+                          ),
+                        ]),
                   ),
           ),
         ],

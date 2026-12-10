@@ -6,7 +6,12 @@ import '../widgets/cat_avatar.dart';
 import '../widgets/common.dart';
 import '../widgets/theme.dart';
 
-const _tabs = [('all', 'Бүгд'), ('clothes', 'Хувцас'), ('color', 'Өнгө'), ('accessory', 'Хэрэгсэл')];
+const _tabs = [
+  ('all', 'Бүгд'),
+  ('clothes', 'Хувцас'),
+  ('color', 'Өнгө'),
+  ('accessory', 'Хэрэгсэл')
+];
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -37,7 +42,9 @@ class _ShopPageState extends State<ShopPage> {
     final preview = selected != null
         ? [...equipped.where((e) => e.type != selected.type), selected]
         : equipped;
-    final cost = selected != null && !profile.owned.contains(selected.id) ? selected.pricePoints : 0;
+    final cost = selected != null && !profile.owned.contains(selected.id)
+        ? selected.pricePoints
+        : 0;
 
     void buy(String id) {
       final r = app.buyItem(id);
@@ -66,21 +73,27 @@ class _ShopPageState extends State<ShopPage> {
       ]);
     });
 
-    final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        Segmented<String>(
-            options: [for (final t in _tabs) (t.$1, t.$2)],
-            value: tab,
-            onChanged: (v) => setState(() => tab = v)),
-        SizedBox(
-          width: 220,
-          child: TextField(
-            decoration: const InputDecoration(
-                hintText: 'Бараа хайх…', prefixIcon: Icon(Icons.search, size: 20)),
-            onChanged: (v) => setState(() => q = v),
-          ),
-        ),
-      ]),
+    final left =
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Segmented<String>(
+                options: [for (final t in _tabs) (t.$1, t.$2)],
+                value: tab,
+                onChanged: (v) => setState(() => tab = v)),
+            SizedBox(
+              width: 220,
+              child: TextField(
+                decoration: const InputDecoration(
+                    hintText: 'Бараа хайх…',
+                    prefixIcon: Icon(Icons.search, size: 20)),
+                onChanged: (v) => setState(() => q = v),
+              ),
+            ),
+          ]),
       const SizedBox(height: 12),
       if (items.isEmpty) const EmptyState(title: 'Бараа олдсонгүй') else grid,
     ]);
@@ -90,7 +103,8 @@ class _ShopPageState extends State<ShopPage> {
         const SectionTitle('Урьдчилж харах'),
         Container(
           padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+              color: C.bg, borderRadius: BorderRadius.circular(14)),
           child: CatAvatar(items: preview, size: 160),
         ),
         const SizedBox(height: 12),
@@ -128,7 +142,8 @@ class _Metric extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        child:
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(label, style: const TextStyle(color: C.mut)),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
@@ -155,7 +170,8 @@ class _ItemCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: C.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: selected ? C.pri : C.line, width: selected ? 2 : 1),
+        border: Border.all(
+            color: selected ? C.pri : C.line, width: selected ? 2 : 1),
       ),
       child: Column(children: [
         InkWell(
@@ -167,16 +183,19 @@ class _ItemCard extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(item.name,
-            textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700)),
         Text('★ ${item.pricePoints}', style: const TextStyle(color: C.ambD)),
         const SizedBox(height: 6),
         SizedBox(
           width: double.infinity,
           child: owned
-              ? FilledButton.tonal(onPressed: null, child: const Text('✓ Өмссөн/Авсан'))
+              ? FilledButton.tonal(
+                  onPressed: null, child: const Text('✓ Өмссөн/Авсан'))
               : (afford
                   ? FilledButton(onPressed: onBuy, child: const Text('Авах'))
-                  : OutlinedButton(onPressed: null, child: const Text('Оноо хүрэхгүй'))),
+                  : OutlinedButton(
+                      onPressed: null, child: const Text('Оноо хүрэхгүй'))),
         ),
       ]),
     );

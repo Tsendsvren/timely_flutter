@@ -39,7 +39,9 @@ Errors validateTask({
     e['deadline'] = 'Deadline сонгоно уу';
   } else if (!isDate(deadline)) {
     e['deadline'] = 'Огноо буруу байна';
-  } else if (!allowPast && todayDate != null && deadline.compareTo(todayDate) < 0) {
+  } else if (!allowPast &&
+      todayDate != null &&
+      deadline.compareTo(todayDate) < 0) {
     e['deadline'] = 'Deadline өнгөрсөн байна';
   }
   final m = int.tryParse(estimatedMinutes.trim());
@@ -65,7 +67,9 @@ Errors validateCommitment({
   if (days.isEmpty) e['days'] = 'Дор хаяж нэг өдөр сонгоно уу';
   if (!isTime(start)) e['start'] = 'Эхлэх цаг буруу (HH:mm)';
   if (!isTime(end)) e['end'] = 'Дуусах цаг буруу (HH:mm)';
-  if (!e.containsKey('start') && !e.containsKey('end') && toMin(end) <= toMin(start)) {
+  if (!e.containsKey('start') &&
+      !e.containsKey('end') &&
+      toMin(end) <= toMin(start)) {
     e['end'] = 'Дуусах цаг эхлэх цагаас хойш байна';
   }
   return e;
@@ -95,8 +99,12 @@ Errors validateBreakdown(
     final n = num.tryParse(exam.trim());
     if (n == null || n < 0 || n > 30) e['exam'] = 'Шалгалтын оноо 0–30 байна';
   }
-  if (!e.containsKey('attendance') && !e.containsKey('lab') && !e.containsKey('quiz')) {
-    final sum = num.parse(attendance.trim()) + num.parse(lab.trim()) + num.parse(quiz.trim());
+  if (!e.containsKey('attendance') &&
+      !e.containsKey('lab') &&
+      !e.containsKey('quiz')) {
+    final sum = num.parse(attendance.trim()) +
+        num.parse(lab.trim()) +
+        num.parse(quiz.trim());
     if (sum > 70) e['breakdown'] = 'Нийт задаргаа 70 оноо хэтэрсэн';
   }
   return e;
@@ -113,7 +121,9 @@ Errors validateCourse(String courseName, String credits) {
 Errors validateSemester(String gpa, String credits) {
   final e = <String, String>{};
   final g = double.tryParse(gpa.trim());
-  if (gpa.trim().isEmpty || g == null || g < 0 || g > 4) e['gpa'] = 'Голч 0–4.0 байна';
+  if (gpa.trim().isEmpty || g == null || g < 0 || g > 4) {
+    e['gpa'] = 'Голч 0–4.0 байна';
+  }
   final c = int.tryParse(credits.trim());
   if (!_int(credits) || c! < 1 || c > 40) e['credits'] = 'Кредит 1–40 байна';
   return e;
@@ -134,7 +144,9 @@ Errors validateShopItem(
   } else if (name.trim().length > 60) {
     e['name'] = 'Нэр 60 тэмдэгтээс хэтрэхгүй';
   }
-  if (!['clothes', 'color', 'accessory'].contains(type)) e['type'] = 'Төрөл сонгоно уу';
+  if (!['clothes', 'color', 'accessory'].contains(type)) {
+    e['type'] = 'Төрөл сонгоно уу';
+  }
   final p = int.tryParse(pricePoints.trim());
   if (!_int(pricePoints) || p! < 1) e['pricePoints'] = 'Үнэ 0-ээс их байна';
   return e;

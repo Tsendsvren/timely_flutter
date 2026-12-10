@@ -32,12 +32,16 @@ class Profile {
   List<String> owned;
   List<String> equipped;
   double gpaTarget;
+  int? targetCredits;
+  int? targetSemesters;
   Profile({
     List<PointEntry>? pointsLog,
     List<PointEntry>? spendLog,
     List<String>? owned,
     List<String>? equipped,
     this.gpaTarget = 3.5,
+    this.targetCredits = 130,
+    this.targetSemesters = 9,
   })  : pointsLog = pointsLog ?? [],
         spendLog = spendLog ?? [],
         owned = owned ?? [],
@@ -134,6 +138,9 @@ class Grade {
   int credits, attendance, lab, quiz;
   int? exam;
   String? examEnteredAt;
+  String examName;
+  int examMax;
+  List<GradeComponent> components;
   Grade({
     required this.id,
     required this.userId,
@@ -144,6 +151,20 @@ class Grade {
     this.quiz = 0,
     this.exam,
     this.examEnteredAt,
+    this.examName = 'Шалгалт',
+    this.examMax = 30,
+    List<GradeComponent>? components,
+  }) : components = components ?? [];
+}
+
+class GradeComponent {
+  String id, name;
+  int maxScore, score;
+  GradeComponent({
+    required this.id,
+    required this.name,
+    required this.maxScore,
+    required this.score,
   });
 }
 

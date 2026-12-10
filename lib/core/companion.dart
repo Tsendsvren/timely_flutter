@@ -39,10 +39,12 @@ Mood computeMood({
   final slipped = todays
       .where((b) =>
           b.status == 'missed' ||
-          (b.status == 'scheduled' && minuteOfDay >= toMin(b.end) + slipGraceMin))
+          (b.status == 'scheduled' &&
+              minuteOfDay >= toMin(b.end) + slipGraceMin))
       .length;
   final overdue = tasks
-      .where((t) => t.status != 'completed' && t.deadline.compareTo(todayDate) < 0)
+      .where(
+          (t) => t.status != 'completed' && t.deadline.compareTo(todayDate) < 0)
       .length;
 
   var slipPenalty = (slipped * 12) > 36 ? 36 : slipped * 12;
@@ -56,7 +58,8 @@ Mood computeMood({
   final f = focusMinutesToday / focusGoalMin;
   score += (20 * (f > 1 ? 1 : f)).round();
   score += (completedToday * 10) > 20 ? 20 : completedToday * 10;
-  score += ((streak > 7 ? 7 : streak) * 2) > 14 ? 14 : (streak > 7 ? 7 : streak) * 2;
+  score +=
+      ((streak > 7 ? 7 : streak) * 2) > 14 ? 14 : (streak > 7 ? 7 : streak) * 2;
 
   final restDay = planned == 0 && overdue == 0;
   if (restDay && score < 60) score = 60;
@@ -124,10 +127,12 @@ Set<String> activeDates(
     required List<PointEntry> pointsLog,
     required List<Task> tasks}) {
   final d = <String>{};
-  for (final s in sessions.where((s) => s.status != 'running' && s.minutes > 0)) {
+  for (final s
+      in sessions.where((s) => s.status != 'running' && s.minutes > 0)) {
     d.add(s.date);
   }
-  for (final e in pointsLog.where((e) => !(e.key ?? '').startsWith('legacy-balance'))) {
+  for (final e
+      in pointsLog.where((e) => !(e.key ?? '').startsWith('legacy-balance'))) {
     d.add(e.date);
   }
   for (final t in tasks.where((t) => t.completedAt != null)) {
@@ -148,7 +153,8 @@ Bond computeBond(
     {required List<Session> sessions,
     required List<PointEntry> pointsLog,
     required List<Task> tasks}) {
-  final days = activeDates(sessions: sessions, pointsLog: pointsLog, tasks: tasks);
+  final days =
+      activeDates(sessions: sessions, pointsLog: pointsLog, tasks: tasks);
   final focusMinutes = sessions
       .where((s) => s.status != 'running')
       .fold<int>(0, (a, s) => a + s.minutes);
@@ -159,14 +165,22 @@ Bond computeBond(
   }
   final stage = bondStages[idx];
   final next = idx + 1 < bondStages.length ? bondStages[idx + 1] : null;
-  return Bond(xp, days.length, focusMinutes, idx, stage, next,
-      next != null ? xp - stage.min : 1, next != null ? next.min - stage.min : 1);
+  return Bond(
+      xp,
+      days.length,
+      focusMinutes,
+      idx,
+      stage,
+      next,
+      next != null ? xp - stage.min : 1,
+      next != null ? next.min - stage.min : 1);
 }
 
 // ---------------- context ----------------
 const Map<String, int> _prioRank = {'high': 0, 'med': 1, 'low': 2};
 
-String dayPhrase(int n) => n <= 0 ? 'өнөөдөр' : (n == 1 ? 'маргааш' : '$n хоногийн дараа');
+String dayPhrase(int n) =>
+    n <= 0 ? 'өнөөдөр' : (n == 1 ? 'маргааш' : '$n хоногийн дараа');
 
 class ExamSoon {
   final Task task;
@@ -174,7 +188,8 @@ class ExamSoon {
   const ExamSoon(this.task, this.daysLeft);
 }
 
-ExamSoon? findExamSoon(List<Task> tasks, String todayDate, {int windowDays = 7}) {
+ExamSoon? findExamSoon(List<Task> tasks, String todayDate,
+    {int windowDays = 7}) {
   final soon = tasks
       .where((t) =>
           (t.kind == 'quiz' || t.kind == 'exam') &&
@@ -218,13 +233,15 @@ class GpaStatus {
   const GpaStatus(this.kind, this.gap);
 }
 
-GpaStatus? gpaStatus(List<SemesterResult?> semesters, double? target) {
+GpaStatus? gpaStatus(List<SemesterResult?> semesters, double? target,
+    {int totalSemesters = 9, int totalCredits = 130}) {
   final cur = currentGPA(semesters);
   if (cur.count == 0 || target == null || target == 0) return null;
   final gap = ((target - cur.gpa) * 100).round() / 100;
   if (gap <= 0) return GpaStatus('reached', gap);
   if (gap <= 0.1) return GpaStatus('close', gap);
-  final need = requiredAverage(semesters, target);
+  final need = requiredAverage(semesters, target,
+      totalSemesters: totalSemesters, totalCredits: totalCredits);
   if (!need.feasible) return GpaStatus('hard', gap);
   return null;
 }
@@ -379,7 +396,8 @@ class CompanionState {
     required this.focusMinutesToday,
   });
 
-  CompanionState withOverride({String? emotion, bool? glow, String? activity, String? line}) =>
+  CompanionState withOverride(
+          {String? emotion, bool? glow, String? activity, String? line}) =>
       CompanionState(
         emotion: emotion ?? this.emotion,
         glow: glow ?? this.glow,
@@ -408,6 +426,8 @@ CompanionState getCompanionState({
   required List<Grade> grades,
   required List<SemesterResult?> semesters,
   double? gpaTarget,
+  int gpaTargetCredits = 130,
+  int gpaTargetSemesters = 9,
   required List<PointEntry> pointsLog,
   int shift = 0,
 }) {
@@ -416,17 +436,19 @@ CompanionState getCompanionState({
   final focusMinutesToday = finished
       .where((s) => dates.contains(s.date))
       .fold<int>(0, (a, s) => a + s.minutes);
-  final completedToday =
-      tasks.where((t) => t.completedAt != null && dates.contains(t.completedAt)).length;
+  final completedToday = tasks
+      .where((t) => t.completedAt != null && dates.contains(t.completedAt))
+      .length;
 
   final productive = productiveFocusDates(sessions);
   final sortedDates = [...dates]..sort();
   final reference = sortedDates.last;
   final prodSorted = productive.toList()..sort();
   final lastProductive = prodSorted.isEmpty ? null : prodSorted.last;
-  final streak = lastProductive != null && daysBetween(lastProductive, reference) <= 1
-      ? currentFocusStreak(lastProductive, productive)
-      : 0;
+  final streak =
+      lastProductive != null && daysBetween(lastProductive, reference) <= 1
+          ? currentFocusStreak(lastProductive, productive)
+          : 0;
 
   final minuteOfDay = hour * 60 + minute;
   final mood = computeMood(
@@ -438,14 +460,19 @@ CompanionState getCompanionState({
     completedToday: completedToday,
     streak: streak,
   );
-  final energy = computeEnergy(hour: hour, focusMinutesToday: focusMinutesToday);
-  final bond = computeBond(sessions: sessions, pointsLog: pointsLog, tasks: tasks);
+  final energy =
+      computeEnergy(hour: hour, focusMinutesToday: focusMinutesToday);
+  final bond =
+      computeBond(sessions: sessions, pointsLog: pointsLog, tasks: tasks);
 
   final exam = findExamSoon(tasks, todayDate);
   final grade = gradeReaction(grades, dates);
-  final gpa = gpaStatus(semesters, gpaTarget);
-  final act = activeDates(sessions: sessions, pointsLog: pointsLog, tasks: tasks).toList()
-    ..sort();
+  final gpa = gpaStatus(semesters, gpaTarget,
+      totalSemesters: gpaTargetSemesters, totalCredits: gpaTargetCredits);
+  final act =
+      activeDates(sessions: sessions, pointsLog: pointsLog, tasks: tasks)
+          .toList()
+        ..sort();
   final away = act.isEmpty ? 0 : daysBetween(act.last, todayDate);
   final task = nextTask(tasks);
 
@@ -478,7 +505,9 @@ CompanionState getCompanionState({
           focusMinutesToday >= focusGoalMin) &&
       ['proud', 'excited', 'happy'].contains(emotion);
   final activity =
-      (emotion == 'tired' || (emotion == 'proud' && energy.value < 55)) ? 'cup' : null;
+      (emotion == 'tired' || (emotion == 'proud' && energy.value < 55))
+          ? 'cup'
+          : null;
 
   // ---- нөхцөл ----
   String situation;
@@ -489,7 +518,9 @@ CompanionState getCompanionState({
   } else if (grade?.kind == 'good') {
     situation = 'grade_good';
   } else if (emotion == 'sad') {
-    situation = mood.slipped > 0 ? (task != null ? 'slipped' : 'slipped_generic') : 'overdue';
+    situation = mood.slipped > 0
+        ? (task != null ? 'slipped' : 'slipped_generic')
+        : 'overdue';
   } else if (emotion == 'proud') {
     situation = energy.value < 55 ? 'proud_tired' : 'proud';
   } else if (away >= 3) {
@@ -509,7 +540,8 @@ CompanionState getCompanionState({
   }
 
   final overdueList = tasks
-      .where((t) => t.status != 'completed' && t.deadline.compareTo(todayDate) < 0)
+      .where(
+          (t) => t.status != 'completed' && t.deadline.compareTo(todayDate) < 0)
       .toList()
     ..sort((a, b) => a.deadline.compareTo(b.deadline));
   final overdueTask = overdueList.isEmpty ? null : overdueList.first;
@@ -521,7 +553,9 @@ CompanionState getCompanionState({
     'slipped': mood.slipped,
     'task': situation == 'overdue'
         ? overdueTask?.title
-        : (exam != null && situation == 'exam_soon' ? exam.task.title : task?.title),
+        : (exam != null && situation == 'exam_soon'
+            ? exam.task.title
+            : task?.title),
     'when': exam != null ? dayPhrase(exam.daysLeft) : '',
     'course': grade?.course,
     'letter': grade?.letter,
@@ -542,7 +576,8 @@ CompanionState getCompanionState({
     nextStep = focusOn(exam!.task);
   } else if (situation == 'overdue' && overdueTask != null) {
     nextStep = focusOn(overdueTask);
-  } else if (['slipped', 'tired', 'welcome_back'].contains(situation) && task != null) {
+  } else if (['slipped', 'tired', 'welcome_back'].contains(situation) &&
+      task != null) {
     nextStep = focusOn(task);
   }
 
@@ -618,5 +653,6 @@ CompanionState timerReaction(CompanionState base,
       emotion: 'tired',
       activity: 'cup',
       glow: false,
-      line: 'Хугацаа хэтэрлээ. Ядрахаас өмнө Stop дараад, ус уугаад амарвал дээр.');
+      line:
+          'Хугацаа хэтэрлээ. Ядрахаас өмнө Stop дараад, ус уугаад амарвал дээр.');
 }

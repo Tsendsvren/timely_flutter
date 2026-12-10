@@ -48,7 +48,6 @@ class _AdminShopPageState extends State<AdminShopPage> {
   String msg = '';
   String q = '';
   int page = 1;
-  String? confirmId;
 
   @override
   void dispose() {
@@ -66,18 +65,29 @@ class _AdminShopPageState extends State<AdminShopPage> {
     err = {};
   }
 
-  void _submit(AppState app) {
-    final er = validateShopItem(name: name.text, type: type, pricePoints: price.text);
+  Future<void> _submit(AppState app) async {
+    final er =
+        validateShopItem(name: name.text, type: type, pricePoints: price.text);
     setState(() {
       err = er;
       msg = '';
     });
     if (er.isNotEmpty) return;
+    final confirmed = await confirmAction(
+      context,
+      title: editId != null ? 'Өөрчлөлт хадгалах уу?' : 'Бараа нэмэх үү?',
+      message: editId != null
+          ? 'Дэлгүүрийн барааны мэдээлэл шинэчлэгдэнэ.'
+          : 'Шинэ бараа дэлгүүрт нэмэгдэх үү?',
+      confirmLabel: editId != null ? 'Тийм, хадгалах' : 'Тийм, нэмэх',
+    );
+    if (!confirmed || !mounted) return;
     final look = _lookOf(type, color);
     final r = editId != null
         ? app.updateShopItem(editId!,
             name: name.text, type: type, pricePoints: price.text, look: look)
-        : app.addShopItem(name: name.text, type: type, pricePoints: price.text, look: look);
+        : app.addShopItem(
+            name: name.text, type: type, pricePoints: price.text, look: look);
     if (!r.ok) {
       setState(() => err = {r.field ?? 'name': r.error!});
       return;
@@ -105,8 +115,9 @@ class _AdminShopPageState extends State<AdminShopPage> {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final all = app.shopItems.where((i) => i.isActive).toList();
-    final filtered =
-        all.where((i) => i.name.toLowerCase().contains(q.trim().toLowerCase())).toList();
+    final filtered = all
+        .where((i) => i.name.toLowerCase().contains(q.trim().toLowerCase()))
+        .toList();
     final pages = (filtered.length / _pageSize).ceil().clamp(1, 9999).toInt();
     final cur = page.clamp(1, pages).toInt();
     final shown = filtered.skip((cur - 1) * _pageSize).take(_pageSize).toList();
@@ -119,7 +130,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
           width: 260,
           child: TextField(
             decoration: const InputDecoration(
-                hintText: 'Нэрээр хайх…', prefixIcon: Icon(Icons.search, size: 20)),
+                hintText: 'Нэрээр хайх…',
+                prefixIcon: Icon(Icons.search, size: 20)),
             onChanged: (v) => setState(() {
               q = v;
               page = 1;
@@ -138,39 +150,45 @@ class _AdminShopPageState extends State<AdminShopPage> {
                   CatAvatar(items: [i], size: 44),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(i.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text('★ ${i.pricePoints}',
-                          style: const TextStyle(color: C.mut, fontSize: 12.5)),
-                    ]),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(i.name,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700)),
+                          Text('★ ${i.pricePoints}',
+                              style: const TextStyle(
+                                  color: C.mut, fontSize: 12.5)),
+                        ]),
                   ),
                   Tag(_types[i.type]![0], tone: _types[i.type]![1]),
-                  TextButton(onPressed: () => _edit(i), child: const Text('Засах')),
-                  if (confirmId == i.id) ...[
-                    FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: C.red),
-                        onPressed: () {
-                          app.deleteShopItem(i.id);
-                          setState(() => confirmId = null);
-                        },
-                        child: const Text('Тийм')),
-                    TextButton(
-                        onPressed: () => setState(() => confirmId = null),
-                        child: const Text('Үгүй')),
-                  ] else
-                    TextButton(
-                        onPressed: () => setState(() => confirmId = i.id),
-                        child: const Text('Устгах')),
+                  TextButton(
+                      onPressed: () => _edit(i), child: const Text('Засах')),
+                  TextButton(
+                      onPressed: () async {
+                        final confirmed = await confirmAction(
+                          context,
+                          title: 'Бараа устгах уу?',
+                          message: '«${i.name}» бараа устгагдана.',
+                          confirmLabel: 'Тийм, устгах',
+                          dangerous: true,
+                        );
+                        if (!confirmed || !mounted) return;
+                        app.deleteShopItem(i.id);
+                      },
+                      child: const Text('Устгах')),
                 ]),
               ),
             ),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             IconButton(
-                onPressed: cur <= 1 ? null : () => setState(() => page = cur - 1),
+                onPressed:
+                    cur <= 1 ? null : () => setState(() => page = cur - 1),
                 icon: const Icon(Icons.arrow_back)),
             Text('$cur / $pages', style: const TextStyle(color: C.mut)),
             IconButton(
-                onPressed: cur >= pages ? null : () => setState(() => page = cur + 1),
+                onPressed:
+                    cur >= pages ? null : () => setState(() => page = cur + 1),
                 icon: const Icon(Icons.arrow_forward)),
           ]),
         ],
@@ -185,12 +203,18 @@ class _AdminShopPageState extends State<AdminShopPage> {
             label: 'Нэр',
             error: err['name'],
             child: AppField(
-                controller: name, error: err['name'], hintText: 'Жишээ: Шар малгай')),
+                controller: name,
+                error: err['name'],
+                hintText: 'Жишээ: Шар малгай')),
         FieldBox(
           label: 'Төрөл',
           error: err['type'],
           child: Segmented<String>(
-            options: const [('clothes', 'Хувцас'), ('color', 'Өнгө'), ('accessory', 'Хэрэгсэл')],
+            options: const [
+              ('clothes', 'Хувцас'),
+              ('color', 'Өнгө'),
+              ('accessory', 'Хэрэгсэл')
+            ],
             value: type,
             onChanged: (v) => setState(() => type = v),
           ),
@@ -216,7 +240,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
                     color: s,
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: s == color ? C.ink : Colors.transparent, width: 2.5),
+                        color: s == color ? C.ink : Colors.transparent,
+                        width: 2.5),
                   ),
                 ),
               ),
@@ -225,7 +250,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
         Center(
           child: Container(
             padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+                color: C.bg, borderRadius: BorderRadius.circular(12)),
             child: CatAvatar(lookOverride: _lookOf(type, color), size: 90),
           ),
         ),
@@ -235,7 +261,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: OutlinedButton(
-                  onPressed: () => setState(_reset), child: const Text('Болих')),
+                  onPressed: () => setState(_reset),
+                  child: const Text('Болих')),
             ),
           FilledButton(
               onPressed: () => _submit(app),
@@ -254,7 +281,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
         StatsRow(children: [
           StatCard(label: 'Нийт бараа', value: '${all.length}'),
           StatCard(label: 'Борлуулалт', value: '${app.purchases}', tone: 'amb'),
-          StatCard(label: 'Идэвхтэй хэрэглэгч', value: '$activeUsers', tone: 'grn'),
+          StatCard(
+              label: 'Идэвхтэй хэрэглэгч', value: '$activeUsers', tone: 'grn'),
         ]),
         const SizedBox(height: 16),
         TwoCol(left: list, right: form),

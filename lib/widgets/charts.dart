@@ -33,7 +33,8 @@ class WorkloadChart extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(_fmt(w.hours), style: const TextStyle(fontSize: 11, color: C.mut)),
+                  Text(_fmt(w.hours),
+                      style: const TextStyle(fontSize: 11, color: C.mut)),
                   const SizedBox(height: 3),
                   Container(
                     width: 22,
@@ -48,7 +49,9 @@ class WorkloadChart extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12,
                           color: w.date == todayDate ? C.ink : C.mut,
-                          fontWeight: w.date == todayDate ? FontWeight.w700 : FontWeight.w400)),
+                          fontWeight: w.date == todayDate
+                              ? FontWeight.w700
+                              : FontWeight.w400)),
                 ],
               ),
             ),
@@ -57,7 +60,8 @@ class WorkloadChart extends StatelessWidget {
     );
   }
 
-  String _fmt(double h) => h == h.roundToDouble() ? h.toInt().toString() : h.toStringAsFixed(1);
+  String _fmt(double h) =>
+      h == h.roundToDouble() ? h.toInt().toString() : h.toStringAsFixed(1);
 }
 
 class BarPoint {
@@ -96,7 +100,8 @@ class GpaBars extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(p.label, style: const TextStyle(fontSize: 12, color: C.mut)),
+                  Text(p.label,
+                      style: const TextStyle(fontSize: 12, color: C.mut)),
                 ],
               ),
             ),

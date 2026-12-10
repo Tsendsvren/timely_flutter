@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'state/app_state.dart';
 import 'widgets/cat_avatar.dart';
 import 'widgets/companion_card.dart';
+import 'widgets/common.dart';
 import 'widgets/theme.dart';
 
 const _memberNav = [
@@ -35,7 +36,11 @@ const _adminNav = [
 class Guard extends StatefulWidget {
   final String access, route;
   final Widget child;
-  const Guard({super.key, required this.access, required this.route, required this.child});
+  const Guard(
+      {super.key,
+      required this.access,
+      required this.route,
+      required this.child});
 
   @override
   State<Guard> createState() => _GuardState();
@@ -55,7 +60,9 @@ class _GuardState extends State<Guard> {
     final to = _redirect(app);
     if (to != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pushNamedAndRemoveUntil(to, (_) => false);
+        if (mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(to, (_) => false);
+        }
       });
       return const Scaffold(body: SizedBox.shrink());
     }
@@ -75,14 +82,20 @@ class AppShell extends StatelessWidget {
     final isMember = user.role == 'member';
     final items = user.role == 'admin' ? _adminNav : _memberNav;
     final wide = MediaQuery.sizeOf(context).width >= 900;
+    final scaffoldKey = GlobalKey<ScaffoldState>();
 
-    final sidebar = _Sidebar(items: items, route: route, app: app, onNavigate: (r) {
-      if (!wide) Navigator.of(context).pop(); // drawer хаах
-      if (r != route) Navigator.of(context).pushReplacementNamed(r);
-    });
+    final sidebar = _Sidebar(
+        items: items,
+        route: route,
+        app: app,
+        onNavigate: (r) {
+          if (!wide) Navigator.of(context).pop(); // drawer хаах
+          if (r != route) Navigator.of(context).pushReplacementNamed(r);
+        });
 
     final body = SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: wide ? 28 : 16, vertical: 20),
+      padding: EdgeInsets.symmetric(
+          horizontal: wide ? 28 : 14, vertical: wide ? 20 : 12),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1180),
@@ -113,14 +126,19 @@ class AppShell extends StatelessWidget {
     // Гар утас: дугуй "floating" доод navigation + бусад хэсгийг drawer-ээр.
     final bottomItems = user.role == 'admin' ? _adminNav : _memberBottom;
     return Scaffold(
+      key: scaffoldKey,
       appBar: AppBar(
-        title: const Text('Timely', style: TextStyle(fontWeight: FontWeight.w700)),
+        title:
+            const Text('Timely', style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           if (isMember)
-            Padding(padding: const EdgeInsets.only(right: 12), child: _PointsChip('★ ${_fmt(app.points)}')),
+            Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _PointsChip('★ ${_fmt(app.points)}')),
         ],
         bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1), child: Divider(height: 1, color: C.line)),
+            preferredSize: Size.fromHeight(1),
+            child: Divider(height: 1, color: C.line)),
       ),
       drawer: Drawer(child: sidebar),
       body: body,
@@ -129,7 +147,7 @@ class AppShell extends StatelessWidget {
           items: bottomItems,
           route: route,
           showMore: user.role != 'admin',
-          onMore: () => Scaffold.of(ctx).openDrawer(),
+          onMore: () => scaffoldKey.currentState?.openDrawer(),
           onTap: (r) {
             if (r != route) Navigator.of(context).pushReplacementNamed(r);
           },
@@ -166,9 +184,12 @@ class _BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final moreIndex = items.length; // "Бусад" — хамгийн сүүлийн таб
     var current = items.indexWhere((e) => e.$1 == route);
-    if (current < 0) current = showMore ? moreIndex : 0; // /profile гэх мэт drawer-ийн хуудас
+    if (current < 0) {
+      current = showMore ? moreIndex : 0; // /profile гэх мэт drawer-ийн хуудас
+    }
 
-    const labelStyle = TextStyle(color: C.pri, fontSize: 11, fontWeight: FontWeight.w600);
+    const labelStyle =
+        TextStyle(color: C.pri, fontSize: 11, fontWeight: FontWeight.w600);
     return CurvedNavigationBar(
       index: current,
       height: 62,
@@ -180,13 +201,19 @@ class _BottomNav extends StatelessWidget {
       animationDuration: const Duration(milliseconds: 380),
       items: [
         for (final it in items)
-          CurvedNavigationBarItem(child: Icon(it.$3, color: C.pri), label: it.$2, labelStyle: labelStyle),
+          CurvedNavigationBarItem(
+              child: Icon(it.$3, color: C.pri),
+              label: it.$2,
+              labelStyle: labelStyle),
         if (showMore)
           const CurvedNavigationBarItem(
-              child: Icon(Icons.grid_view_rounded, color: C.pri), label: 'Бусад', labelStyle: labelStyle),
+              child: Icon(Icons.grid_view_rounded, color: C.pri),
+              label: 'Бусад',
+              labelStyle: labelStyle),
       ],
-      // "Бусад" дээр дарахад хуудас солихгүй, drawer нээнэ.
-      letIndexChange: (i) => !(showMore && i == moreIndex),
+      // letIndexChange-ийг true байлгаж callback ажиллах ёстой.
+      // "Бусад" callback нь drawer нээнэ; бусад табууд хуудас сольж байна.
+      letIndexChange: (_) => true,
       onTap: (i) {
         if (showMore && i == moreIndex) {
           onMore();
@@ -206,9 +233,11 @@ class _PointsChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-        decoration: BoxDecoration(color: C.ambL, borderRadius: BorderRadius.circular(99)),
+        decoration: BoxDecoration(
+            color: C.ambL, borderRadius: BorderRadius.circular(99)),
         child: Text(text,
-            style: const TextStyle(color: C.ambD, fontWeight: FontWeight.w600, fontSize: 13)),
+            style: const TextStyle(
+                color: C.ambD, fontWeight: FontWeight.w600, fontSize: 13)),
       );
 }
 
@@ -218,7 +247,10 @@ class _Sidebar extends StatelessWidget {
   final AppState app;
   final void Function(String route) onNavigate;
   const _Sidebar(
-      {required this.items, required this.route, required this.app, required this.onNavigate});
+      {required this.items,
+      required this.route,
+      required this.app,
+      required this.onNavigate});
 
   @override
   Widget build(BuildContext context) {
@@ -236,13 +268,17 @@ class _Sidebar extends StatelessWidget {
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
-                  decoration:
-                      BoxDecoration(gradient: C.gradient, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(
+                      gradient: C.gradient,
+                      borderRadius: BorderRadius.circular(12)),
                   child: const Text('T',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: 10),
-                const Text('Timely', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                const Text('Timely',
+                    style:
+                        TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               ]),
             ),
             Expanded(
@@ -259,10 +295,12 @@ class _Sidebar extends StatelessWidget {
                         selectedTileColor: C.priL,
                         iconColor: C.mut,
                         textColor: C.mut,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
                         leading: Icon(it.$3, size: 20),
                         title: Text(it.$2,
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 14)),
                         onTap: () => onNavigate(it.$1),
                       ),
                     ),
@@ -272,9 +310,13 @@ class _Sidebar extends StatelessWidget {
             Container(
               margin: const EdgeInsets.all(12),
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: C.bg, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                  color: C.bg, borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
-                CatAvatar(items: app.equippedItems, size: 40, emotion: comp?.emotion ?? 'happy'),
+                CatAvatar(
+                    items: app.equippedItems,
+                    size: 40,
+                    emotion: comp?.emotion ?? 'happy'),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -284,7 +326,10 @@ class _Sidebar extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w700)),
-                      Text(user.role == 'admin' ? 'role: admin' : 'Оюутан · member',
+                      Text(
+                          user.role == 'admin'
+                              ? 'role: admin'
+                              : 'Оюутан · member',
                           style: const TextStyle(color: C.mut, fontSize: 12)),
                     ],
                   ),
@@ -296,9 +341,19 @@ class _Sidebar extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final confirmed = await confirmAction(
+                      context,
+                      title: 'Гарах уу?',
+                      message: 'Системээс гарахыг хүсэж байна уу?',
+                      confirmLabel: 'Тийм, гарах',
+                      dangerous: true,
+                    );
+                    if (!confirmed || !context.mounted) return;
                     app.logout();
-                    Navigator.of(context).pushNamedAndRemoveUntil('/authenticate', (_) => false);
+                    navigator.pushNamedAndRemoveUntil(
+                        '/authenticate', (_) => false);
                   },
                   child: const Text('Гарах'),
                 ),

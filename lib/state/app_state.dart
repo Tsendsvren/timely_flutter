@@ -43,7 +43,8 @@ class AppState extends ChangeNotifier {
     return p == null ? 0 : totalPoints(p.pointsLog) - _spent(p);
   }
 
-  List<Lesson> get lessons => _d.lessons.where((l) => l.userId == userId).toList();
+  List<Lesson> get lessons =>
+      _d.lessons.where((l) => l.userId == userId).toList();
   List<Task> get tasks => _d.tasks.where((t) => t.userId == userId).toList();
   List<Commitment> get commitments =>
       _d.commitments.where((c) => c.userId == userId).toList();
@@ -61,10 +62,8 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  List<ShopItem> get equippedItems => (profile?.equipped ?? [])
-      .map(shopItem)
-      .whereType<ShopItem>()
-      .toList();
+  List<ShopItem> get equippedItems =>
+      (profile?.equipped ?? []).map(shopItem).whereType<ShopItem>().toList();
 
   List<ShopItem> get ownedItems =>
       (profile?.owned ?? []).map(shopItem).whereType<ShopItem>().toList();
@@ -86,7 +85,8 @@ class AppState extends ChangeNotifier {
   // ---------------- AUTH ----------------
   ActionResult login(String email, String password) {
     for (final u in _d.users) {
-      if (u.email.toLowerCase() == email.toLowerCase() && u.password == password) {
+      if (u.email.toLowerCase() == email.toLowerCase() &&
+          u.password == password) {
         userId = u.id;
         _changed();
         return ActionResult.ok(data: u);
@@ -102,7 +102,8 @@ class AppState extends ChangeNotifier {
           field: 'email', code: 409);
     }
     final id = _nid('U');
-    _d.users.add(User(id: id, name: name.trim(), email: email, password: password));
+    _d.users
+        .add(User(id: id, name: name.trim(), email: email, password: password));
     _d.profiles[id] = Profile();
     _d.semesters[id] = List<SemesterResult?>.filled(8, null);
     userId = id;
@@ -110,18 +111,30 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok(code: 201);
   }
 
+  int profileTabIndex = 0;
+
+  void setProfileTab(int index) {
+    if (profileTabIndex == index) return;
+    profileTabIndex = index;
+    _changed();
+  }
+
   void logout() {
     userId = null;
+    profileTabIndex = 0;
     _changed();
   }
 
   ActionResult updateProfile({required String name, required String email}) {
-    if (_d.users.any((x) => x.id != userId && x.email.toLowerCase() == email.toLowerCase())) {
+    if (_d.users.any((x) =>
+        x.id != userId && x.email.toLowerCase() == email.toLowerCase())) {
       return const ActionResult.err('Энэ имэйл бүртгэлтэй байна',
           field: 'email', code: 409);
     }
     final u = user;
-    if (u == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    if (u == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
     u.name = name.trim();
     u.email = email;
     _changed();
@@ -137,24 +150,38 @@ class AppState extends ChangeNotifier {
           field: 'courseName', code: 409);
     }
     final g = Grade(
-        id: _nid('G'), userId: userId!, courseName: courseName.trim(), credits: credits);
+        id: _nid('G'),
+        userId: userId!,
+        courseName: courseName.trim(),
+        credits: credits);
     _d.grades.add(g);
     _changed();
     return ActionResult.ok(code: 201, data: g);
   }
 
   ActionResult updateGrade(String id,
-      {required int attendance, required int lab, required int quiz, int? exam}) {
-    final g = _d.grades.where((x) => x.id == id && x.userId == userId).firstOrNull;
+      {required int attendance,
+      required int lab,
+      required int quiz,
+      int? exam,
+      List<GradeComponent>? components,
+      String? examName,
+      int? examMax}) {
+    final g =
+        _d.grades.where((x) => x.id == id && x.userId == userId).firstOrNull;
     if (g == null) return const ActionResult.err('Хичээл олдсонгүй', code: 404);
     // Шалгалтын оноо шинээр орсон/өөрчлөгдсөн үед тэмдэглэнэ (муур дүнд хариу үйлдэл үзүүлнэ).
     if (exam != null && exam != g.exam) {
-      g.examEnteredAt = dateFromTimestamp(DateTime.now().millisecondsSinceEpoch);
+      g.examEnteredAt =
+          dateFromTimestamp(DateTime.now().millisecondsSinceEpoch);
     }
     g.attendance = attendance;
     g.lab = lab;
     g.quiz = quiz;
     g.exam = exam;
+    if (components != null) g.components = components;
+    if (examName != null) g.examName = examName;
+    if (examMax != null) g.examMax = examMax;
     _changed();
     return const ActionResult.ok();
   }
@@ -169,10 +196,16 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok();
   }
 
-  ActionResult saveGpa(List<SemesterResult?> semesters, double target) {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+  ActionResult saveGpa(List<SemesterResult?> semesters, double target,
+      {int targetCredits = 130, int targetSemesters = 9}) {
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
     _d.semesters[userId!] = semesters;
-    _d.profiles[userId!]!.gpaTarget = target;
+    final profile = _d.profiles[userId!]!;
+    profile.gpaTarget = target;
+    profile.targetCredits = targetCredits;
+    profile.targetSemesters = targetSemesters;
     _changed();
     return const ActionResult.ok();
   }
@@ -184,7 +217,9 @@ class AppState extends ChangeNotifier {
       required List<int> days,
       required String start,
       required String end}) {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
     final c = Commitment(
       id: _nid('C'),
       userId: userId!,
@@ -205,8 +240,12 @@ class AppState extends ChangeNotifier {
       required List<int> days,
       required String start,
       required String end}) {
-    final c = _d.commitments.where((x) => x.id == id && x.userId == userId).firstOrNull;
-    if (c == null) return const ActionResult.err('Ачаалал олдсонгүй', code: 404);
+    final c = _d.commitments
+        .where((x) => x.id == id && x.userId == userId)
+        .firstOrNull;
+    if (c == null) {
+      return const ActionResult.err('Ачаалал олдсонгүй', code: 404);
+    }
     c
       ..title = title.trim()
       ..type = type
@@ -233,20 +272,30 @@ class AppState extends ChangeNotifier {
       required String date,
       required String start,
       required String end}) {
-    final t = _d.tasks.where((x) => x.id == taskId && x.userId == userId).firstOrNull;
-    if (t == null) return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    final t =
+        _d.tasks.where((x) => x.id == taskId && x.userId == userId).firstOrNull;
+    if (t == null) {
+      return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    }
     if (!isFree(date, start, end, schedCtx())) {
-      return const ActionResult.err('Энэ цагт өөр үйл ажиллагаа байна', code: 409);
+      return const ActionResult.err('Энэ цагт өөр үйл ажиллагаа байна',
+          code: 409);
     }
     final b = Block(
-        id: _nid('B'), userId: userId!, taskId: taskId, date: date, start: start, end: end);
+        id: _nid('B'),
+        userId: userId!,
+        taskId: taskId,
+        date: date,
+        start: start,
+        end: end);
     _d.blocks.add(b);
     _changed();
     return ActionResult.ok(code: 201, data: b);
   }
 
   ActionResult updateBlockStatus(String id, String status) {
-    final b = _d.blocks.where((x) => x.id == id && x.userId == userId).firstOrNull;
+    final b =
+        _d.blocks.where((x) => x.id == id && x.userId == userId).firstOrNull;
     if (b == null) return const ActionResult.err('Блок олдсонгүй', code: 404);
     final p = _d.profiles[userId!]!;
 
@@ -286,7 +335,9 @@ class AppState extends ChangeNotifier {
     required String estimatedMinutes,
     String notes = '',
   }) {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
     final errs = validateTask(
         title: title,
         deadline: deadline,
@@ -324,7 +375,9 @@ class AppState extends ChangeNotifier {
     String? notes,
   }) {
     final t = taskById(id);
-    if (t == null) return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    if (t == null) {
+      return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    }
     if (t.userId != userId) {
       return const ActionResult.err('Энэ даалгаварт эрх байхгүй', code: 403);
     }
@@ -351,8 +404,11 @@ class AppState extends ChangeNotifier {
   }
 
   ActionResult completeTask(String id) {
-    final t = _d.tasks.where((x) => x.id == id && x.userId == userId).firstOrNull;
-    if (t == null) return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    final t =
+        _d.tasks.where((x) => x.id == id && x.userId == userId).firstOrNull;
+    if (t == null) {
+      return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    }
     if (t.status == 'completed') return const ActionResult.ok();
 
     final date = dateFromTimestamp(DateTime.now().millisecondsSinceEpoch);
@@ -381,12 +437,15 @@ class AppState extends ChangeNotifier {
 
   ActionResult deleteTask(String id) {
     final t = taskById(id);
-    if (t == null) return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    if (t == null) {
+      return const ActionResult.err('Даалгавар олдсонгүй', code: 404);
+    }
     if (t.userId != userId) {
       return const ActionResult.err('Энэ даалгаварт эрх байхгүй', code: 403);
     }
     _d.tasks.removeWhere((x) => x.id == id);
-    _d.blocks.removeWhere((b) => b.taskId == id); // planner-д өнчин блок үлдэхгүй
+    _d.blocks
+        .removeWhere((b) => b.taskId == id); // planner-д өнчин блок үлдэхгүй
     _changed();
     return const ActionResult.ok();
   }
@@ -400,20 +459,31 @@ class AppState extends ChangeNotifier {
   }
 
   ActionResult startFocus(
-      {required String taskId, required String plannedMinutes, String? blockId}) {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
-    if (runningSession != null) {
-      return const ActionResult.err('Timer аль хэдийн ажиллаж байна', code: 409);
+      {required String taskId,
+      required String plannedMinutes,
+      String? blockId}) {
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
     }
-    final task = _d.tasks.where((x) => x.id == taskId && x.userId == userId).firstOrNull;
+    if (runningSession != null) {
+      return const ActionResult.err('Timer аль хэдийн ажиллаж байна',
+          code: 409);
+    }
+    final task =
+        _d.tasks.where((x) => x.id == taskId && x.userId == userId).firstOrNull;
     if (task == null) {
-      return const ActionResult.err('Даалгавар олдсонгүй', field: 'taskId', code: 404);
+      return const ActionResult.err('Даалгавар олдсонгүй',
+          field: 'taskId', code: 404);
     }
     if (blockId != null) {
-      final b = _d.blocks.where((x) => x.id == blockId && x.userId == userId).firstOrNull;
+      final b = _d.blocks
+          .where((x) => x.id == blockId && x.userId == userId)
+          .firstOrNull;
       if (b == null || b.taskId != taskId || b.status != 'scheduled') {
-        return const ActionResult.err('Study block олдсонгүй эсвэл эхлүүлэх боломжгүй',
-            field: 'blockId', code: 404);
+        return const ActionResult.err(
+            'Study block олдсонгүй эсвэл эхлүүлэх боломжгүй',
+            field: 'blockId',
+            code: 404);
       }
     }
     final planned = int.tryParse(plannedMinutes.trim());
@@ -439,8 +509,12 @@ class AppState extends ChangeNotifier {
 
   ActionResult stopFocus(String id) {
     final s = _d.sessions.where((x) => x.id == id).firstOrNull;
-    if (s == null) return const ActionResult.err('Session олдсонгүй', code: 404);
-    if (s.userId != userId) return const ActionResult.err('Эрх байхгүй', code: 403);
+    if (s == null) {
+      return const ActionResult.err('Session олдсонгүй', code: 404);
+    }
+    if (s.userId != userId) {
+      return const ActionResult.err('Эрх байхгүй', code: 403);
+    }
     if (s.status != 'running') {
       return const ActionResult.err('Session аль хэдийн зогссон', code: 409);
     }
@@ -448,15 +522,19 @@ class AppState extends ChangeNotifier {
     final endedAt = DateTime.now().millisecondsSinceEpoch;
     final minutes = (endedAt - s.startedAt) ~/ 60000;
     final usedToday = _d.sessions
-        .where((x) => x.userId == userId && x.date == s.date && x.status != 'running')
+        .where((x) =>
+            x.userId == userId && x.date == s.date && x.status != 'running')
         .fold<int>(0, (t, x) => t + x.minutes);
 
     final remaining = maxDailyFocusMinutes - usedToday;
     final focusPoints = minutes >= minRewardedSessionMinutes
-        ? (minutes < (remaining < 0 ? 0 : remaining) ? minutes : (remaining < 0 ? 0 : remaining))
+        ? (minutes < (remaining < 0 ? 0 : remaining)
+            ? minutes
+            : (remaining < 0 ? 0 : remaining))
         : 0;
-    final bonusThreshold =
-        s.plannedMinutes > minRewardedSessionMinutes ? s.plannedMinutes : minRewardedSessionMinutes;
+    final bonusThreshold = s.plannedMinutes > minRewardedSessionMinutes
+        ? s.plannedMinutes
+        : minRewardedSessionMinutes;
     final completionBonus =
         minutes >= bonusThreshold ? (s.plannedMinutes * 0.2).round() : 0;
 
@@ -484,7 +562,8 @@ class AppState extends ChangeNotifier {
       addEntry(PointEntry(
           date: s.date,
           amount: completionBonus,
-          reason: 'Төлөвлөсөн focus хугацаа биелүүлсэн (${s.plannedMinutes} мин)',
+          reason:
+              'Төлөвлөсөн focus хугацаа биелүүлсэн (${s.plannedMinutes} мин)',
           key: 'focus-bonus:$id',
           sourceId: id));
     }
@@ -505,11 +584,16 @@ class AppState extends ChangeNotifier {
     }
 
     final week = focusWeekStart(s.date);
-    final activeDaysThisWeek = focusDays.where((d) => focusWeekStart(d) == week).length;
+    final activeDaysThisWeek =
+        focusDays.where((d) => focusWeekStart(d) == week).length;
     final weeklyKey = 'focus-week:$week';
-    if (activeDaysThisWeek >= 5 && !p.pointsLog.any((e) => e.key == weeklyKey)) {
+    if (activeDaysThisWeek >= 5 &&
+        !p.pointsLog.any((e) => e.key == weeklyKey)) {
       addEntry(PointEntry(
-          date: s.date, amount: 50, reason: '7 хоногт 5 өдөр focus хийсэн', key: weeklyKey));
+          date: s.date,
+          amount: 50,
+          reason: '7 хоногт 5 өдөр focus хийсэн',
+          key: weeklyKey));
     }
 
     s.pointsEarned = earned;
@@ -521,13 +605,21 @@ class AppState extends ChangeNotifier {
 
   // ---------------- SHOP / AVATAR ----------------
   ActionResult buyItem(String id) {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
-    final item = _d.shopItems.where((i) => i.id == id && i.isActive).firstOrNull;
-    if (item == null) return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
+    final item =
+        _d.shopItems.where((i) => i.id == id && i.isActive).firstOrNull;
+    if (item == null) {
+      return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    }
     final p = _d.profiles[userId!];
-    if (p == null) return const ActionResult.err('Профайл олдсонгүй', code: 404);
+    if (p == null) {
+      return const ActionResult.err('Профайл олдсонгүй', code: 404);
+    }
     if (p.owned.contains(id)) {
-      return const ActionResult.err('Энэ бараа аль хэдийн авсан байна', code: 409);
+      return const ActionResult.err('Энэ бараа аль хэдийн авсан байна',
+          code: 409);
     }
     if (balanceOf(userId!) < item.pricePoints) {
       return const ActionResult.err('Оноо хүрэхгүй байна', field: 'points');
@@ -547,13 +639,17 @@ class AppState extends ChangeNotifier {
 
   /// Авсан барааг өмсөх / тайлах. Нэг төрөлд нэг бараа өмсөнө.
   ActionResult toggleEquip(String id) {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
     final p = _d.profiles[userId!];
     if (p == null || !p.owned.contains(id)) {
       return const ActionResult.err('Энэ бараа танд байхгүй', code: 403);
     }
     final item = shopItem(id);
-    if (item == null) return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    if (item == null) {
+      return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    }
     final on = p.equipped.contains(id);
     if (on) {
       p.equipped.remove(id);
@@ -567,8 +663,12 @@ class AppState extends ChangeNotifier {
 
   // ---------------- ADMIN ----------------
   ActionResult _adminGuard() {
-    if (userId == null) return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
-    if (!isAdmin) return const ActionResult.err('Админ эрх шаардлагатай', code: 403);
+    if (userId == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
+    if (!isAdmin) {
+      return const ActionResult.err('Админ эрх шаардлагатай', code: 403);
+    }
     return const ActionResult.ok();
   }
 
@@ -579,17 +679,24 @@ class AppState extends ChangeNotifier {
       required Look look}) {
     final g = _adminGuard();
     if (!g.ok) return g;
-    final errs = validateShopItem(name: name, type: type, pricePoints: pricePoints);
+    final errs =
+        validateShopItem(name: name, type: type, pricePoints: pricePoints);
     if (errs.isNotEmpty) {
       final f = errs.keys.first;
       return ActionResult.err(errs[f], field: f);
     }
     final n = name.trim();
-    if (_d.shopItems.any((i) => i.isActive && i.name.toLowerCase() == n.toLowerCase())) {
-      return const ActionResult.err('Энэ нэртэй бараа байна', field: 'name', code: 409);
+    if (_d.shopItems
+        .any((i) => i.isActive && i.name.toLowerCase() == n.toLowerCase())) {
+      return const ActionResult.err('Энэ нэртэй бараа байна',
+          field: 'name', code: 409);
     }
     final item = ShopItem(
-        id: _nid('S'), name: n, type: type, pricePoints: int.parse(pricePoints.trim()), look: look);
+        id: _nid('S'),
+        name: n,
+        type: type,
+        pricePoints: int.parse(pricePoints.trim()),
+        look: look);
     _d.shopItems.add(item);
     _changed();
     return ActionResult.ok(code: 201, data: item);
@@ -603,16 +710,20 @@ class AppState extends ChangeNotifier {
     final g = _adminGuard();
     if (!g.ok) return g;
     final existing = shopItem(id);
-    if (existing == null) return const ActionResult.err('Бараа олдсонгүй', code: 404);
-    final errs = validateShopItem(name: name, type: type, pricePoints: pricePoints);
+    if (existing == null) {
+      return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    }
+    final errs =
+        validateShopItem(name: name, type: type, pricePoints: pricePoints);
     if (errs.isNotEmpty) {
       final f = errs.keys.first;
       return ActionResult.err(errs[f], field: f);
     }
     final n = name.trim();
-    if (_d.shopItems.any(
-        (i) => i.id != id && i.isActive && i.name.toLowerCase() == n.toLowerCase())) {
-      return const ActionResult.err('Энэ нэртэй бараа байна', field: 'name', code: 409);
+    if (_d.shopItems.any((i) =>
+        i.id != id && i.isActive && i.name.toLowerCase() == n.toLowerCase())) {
+      return const ActionResult.err('Энэ нэртэй бараа байна',
+          field: 'name', code: 409);
     }
     existing
       ..name = n
@@ -628,7 +739,9 @@ class AppState extends ChangeNotifier {
     final g = _adminGuard();
     if (!g.ok) return g;
     final item = shopItem(id);
-    if (item == null) return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    if (item == null) {
+      return const ActionResult.err('Бараа олдсонгүй', code: 404);
+    }
     item.isActive = false;
     _changed();
     return const ActionResult.ok();

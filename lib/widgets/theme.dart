@@ -14,14 +14,22 @@ class C {
   static const peach = Color(0xFFFFD9C2);
   static const skyL = Color(0xFFDCEBFF);
   // Үйл явдлын төрлөөр тогтмол өнгө
-  static const lesson = Color(0xFF4C8DFF), lessonL = Color(0xFFE1ECFF); // Хичээл – Blue
-  static const task = Color(0xFF7C5CFC), taskL = Color(0xFFEDE8FF); // Даалгавар – Purple
-  static const friend = Color(0xFFFF6FA5), friendL = Color(0xFFFFE3EE); // Уулзалт – Pink
-  static const job = Color(0xFFFF9340), jobL = Color(0xFFFFEBD6); // Ажил – Orange
-  static const club = Color(0xFF22C58B), clubL = Color(0xFFDDF7EC); // Дадал/клуб – Green
-  static const free = Color(0xFF9CA3AF), freeL = Color(0xFFEEF0F4); // Чөлөөт цаг – Gray
+  static const lesson = Color(0xFF4C8DFF),
+      lessonL = Color(0xFFE1ECFF); // Хичээл – Blue
+  static const task = Color(0xFF7C5CFC),
+      taskL = Color(0xFFEDE8FF); // Даалгавар – Purple
+  static const friend = Color(0xFFFF6FA5),
+      friendL = Color(0xFFFFE3EE); // Уулзалт – Pink
+  static const job = Color(0xFFFF9340),
+      jobL = Color(0xFFFFEBD6); // Ажил – Orange
+  static const club = Color(0xFF22C58B),
+      clubL = Color(0xFFDDF7EC); // Дадал/клуб – Green
+  static const free = Color(0xFF9CA3AF),
+      freeL = Color(0xFFEEF0F4); // Чөлөөт цаг – Gray
   static const gradient = LinearGradient(
-      colors: [pri, pri2], begin: Alignment.topLeft, end: Alignment.bottomRight);
+      colors: [pri, pri2],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight);
   static const amb = Color(0xFFF5A524);
   static const ambL = Color(0xFFFFF4DC);
   static const ambD = Color(0xFFB7791F);

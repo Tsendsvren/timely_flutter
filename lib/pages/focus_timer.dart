@@ -53,13 +53,16 @@ class _FocusTimerPageState extends State<FocusTimerPage> {
             ? running.plannedMinutes
             : (int.tryParse(planned.text.trim()) ?? 25)) *
         60;
-    final elapsed =
-        running != null ? ((now - running.startedAt) ~/ 1000).clamp(0, 1 << 30).toInt() : 0;
+    final elapsed = running != null
+        ? ((now - running.startedAt) ~/ 1000).clamp(0, 1 << 30).toInt()
+        : 0;
     final runningTask = running == null ? null : app.taskById(running.taskId);
 
     void start() {
       final r = app.startFocus(
-          taskId: taskId!, plannedMinutes: planned.text, blockId: widget.blockId);
+          taskId: taskId!,
+          plannedMinutes: planned.text,
+          blockId: widget.blockId);
       setState(() => error = r.ok ? '' : r.error!);
     }
 
@@ -94,15 +97,16 @@ class _FocusTimerPageState extends State<FocusTimerPage> {
                     hideNextStep: true,
                     overrideState: running == null
                         ? null
-                        : (base) =>
-                            timerReaction(base, elapsed: elapsed, total: total, seed: running.id),
+                        : (base) => timerReaction(base,
+                            elapsed: elapsed, total: total, seed: running.id),
                   ),
                   const SizedBox(height: 8),
                   TimerRing(elapsed: elapsed, total: total),
                   const SizedBox(height: 12),
                   if (running != null) ...[
                     Text.rich(TextSpan(children: [
-                      const TextSpan(text: 'Даалгавар: ', style: TextStyle(color: C.mut)),
+                      const TextSpan(
+                          text: 'Даалгавар: ', style: TextStyle(color: C.mut)),
                       TextSpan(
                           text: runningTask?.title ?? '—',
                           style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -112,7 +116,8 @@ class _FocusTimerPageState extends State<FocusTimerPage> {
                       style: FilledButton.styleFrom(backgroundColor: C.red),
                       onPressed: stop,
                       child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                           child: Text('Stop')),
                     ),
                   ] else ...[
@@ -125,7 +130,8 @@ class _FocusTimerPageState extends State<FocusTimerPage> {
                           for (final t in openTasks)
                             DropdownMenuItem(
                                 value: t.id,
-                                child: Text(t.title, overflow: TextOverflow.ellipsis)),
+                                child: Text(t.title,
+                                    overflow: TextOverflow.ellipsis)),
                         ],
                         // Study block-оос эхэлсэн бол даалгаврыг солихгүй.
                         onChanged: widget.blockId != null
@@ -144,11 +150,15 @@ class _FocusTimerPageState extends State<FocusTimerPage> {
                     FilledButton(
                       onPressed: taskId == null ? null : start,
                       child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                           child: Text('Start')),
                     ),
                   ],
-                  if (error.isNotEmpty) ...[const SizedBox(height: 10), ErrorBanner(error)],
+                  if (error.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    ErrorBanner(error)
+                  ],
                 ],
               ),
             ),

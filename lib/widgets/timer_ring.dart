@@ -5,11 +5,13 @@ import 'theme.dart';
 class TimerRing extends StatelessWidget {
   final int elapsed, total;
   final double size;
-  const TimerRing({super.key, this.elapsed = 0, this.total = 1500, this.size = 220});
+  const TimerRing(
+      {super.key, this.elapsed = 0, this.total = 1500, this.size = 220});
 
   @override
   Widget build(BuildContext context) {
-    final ratio = total > 0 ? (elapsed / total).clamp(0.0, 1.0).toDouble() : 0.0;
+    final ratio =
+        total > 0 ? (elapsed / total).clamp(0.0, 1.0).toDouble() : 0.0;
     final left = (total - elapsed) < 0 ? 0 : total - elapsed;
     final mm = (left ~/ 60).toString().padLeft(2, '0');
     final ss = (left % 60).toString().padLeft(2, '0');
@@ -24,8 +26,10 @@ class TimerRing extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('$mm:$ss',
-                  style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: C.ink)),
-              const Text('үлдсэн хугацаа', style: TextStyle(color: C.mut, fontSize: 12.5)),
+                  style: const TextStyle(
+                      fontSize: 40, fontWeight: FontWeight.w700, color: C.ink)),
+              const Text('үлдсэн хугацаа',
+                  style: TextStyle(color: C.mut, fontSize: 12.5)),
             ],
           ),
         ],

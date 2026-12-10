@@ -71,15 +71,23 @@ class _PlannerPageState extends State<PlannerPage> {
             for (final l in lessons.where((l) => l.weekday == i))
               CalItem(l.id, l.start, l.end, l.title, 'lesson'),
             for (final c in commitments.where((c) => c.days.contains(i)))
-              CalItem('${c.id}$d', c.start, c.end, c.title,
-                  c.type == 'club' ? 'club' : (c.type == 'habit' ? 'free' : 'job')),
+              CalItem(
+                  '${c.id}$d',
+                  c.start,
+                  c.end,
+                  c.title,
+                  c.type == 'club'
+                      ? 'club'
+                      : (c.type == 'habit' ? 'free' : 'job')),
             for (final b in blocks.where((b) => b.date == d))
               CalItem(
                 b.id,
                 b.start,
                 b.end,
                 '${b.status == 'missed' ? 'Хоцорсон: ' : 'Study: '}${titleOf(b.taskId)}',
-                b.status == 'missed' ? 'red' : (b.status == 'done' ? 'grn' : 'task'),
+                b.status == 'missed'
+                    ? 'red'
+                    : (b.status == 'done' ? 'grn' : 'task'),
                 taskId: b.taskId,
               ),
           ]..sort((a, b) => toMin(a.start).compareTo(toMin(b.start)));
@@ -88,11 +96,16 @@ class _PlannerPageState extends State<PlannerPage> {
     ];
 
     // ---- Сул цагт Study block санал ----
-    bool hasFuture(String id) => blocks.any(
-        (b) => b.taskId == id && b.status == 'scheduled' && b.date.compareTo(today) >= 0);
-    final needsBlock = tasks.where((t) => t.status != 'completed' && !hasFuture(t.id)).toList()
+    bool hasFuture(String id) => blocks.any((b) =>
+        b.taskId == id &&
+        b.status == 'scheduled' &&
+        b.date.compareTo(today) >= 0);
+    final needsBlock = tasks
+        .where((t) => t.status != 'completed' && !hasFuture(t.id))
+        .toList()
       ..sort((a, b) => a.deadline.compareTo(b.deadline));
-    final ctx = SchedCtx(lessons: lessons, commitments: commitments, blocks: blocks);
+    final ctx =
+        SchedCtx(lessons: lessons, commitments: commitments, blocks: blocks);
     final suggestions = needsBlock
         .expand((t) => suggestSlots(t, ctx, from: today, limit: 1))
         .take(_maxSuggestions)
@@ -112,7 +125,8 @@ class _PlannerPageState extends State<PlannerPage> {
     final nothingYet = tasks.isEmpty && days.every((d) => d.items.isEmpty);
 
     void add(Slot s) {
-      final r = app.addBlock(taskId: s.taskId!, date: s.date, start: s.start, end: s.end);
+      final r = app.addBlock(
+          taskId: s.taskId!, date: s.date, start: s.start, end: s.end);
       _say(r.ok ? 'Study block нэмэгдлээ' : r.error!, r.ok);
     }
 
@@ -122,14 +136,157 @@ class _PlannerPageState extends State<PlannerPage> {
             : 'Сул цагийг дахин тооцлоо: шинэ санал алга',
         true);
 
+    final suggestCard = CollapseCard(
+      title: 'Санал болгосон Study block',
+      badge: suggestions.isEmpty
+          ? null
+          : Tag('${suggestions.length}', tone: 'pri'),
+      initiallyExpanded: suggestions.isNotEmpty,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (suggestions.isEmpty)
+            Text(
+              needsBlock.isNotEmpty
+                  ? 'Сул цаг олдсонгүй. Deadline эсвэл хугацааг өөрчилнө үү.'
+                  : 'Бүх даалгавар төлөвлөгдсөн байна. Шинэ даалгавар нэмбэл энд санал гарна.',
+              style: const TextStyle(color: C.mut),
+            )
+          else
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final s in suggestions)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                      color: C.priL, borderRadius: BorderRadius.circular(12)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              '${dayNames[weekday(s.date)]} ${s.start}–${s.end}',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(
+                              '${titleOf(s.taskId!)} · ${(s.score * 100).round()}%',
+                              style: const TextStyle(
+                                  color: C.mut, fontSize: 12.5)),
+                        ]),
+                    const SizedBox(width: 12),
+                    FilledButton(
+                        onPressed: () => add(s), child: const Text('Нэмэх')),
+                  ]),
+                ),
+            ]),
+        ],
+      ),
+    );
+
+    final calendar = WeekCalendar(
+      days: days,
+      onOpenTask: (id) => Navigator.of(context).pushNamed('/tasks/$id'),
+    );
+
+    final taskCard = CardBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle('Даалгаврууд'),
+          Wrap(spacing: 10, runSpacing: 10, children: [
+            SizedBox(
+              width: 240,
+              child: TextField(
+                decoration: const InputDecoration(
+                    hintText: 'Хайх…',
+                    prefixIcon: Icon(Icons.search, size: 20)),
+                onChanged: (v) => setState(() {
+                  q = v;
+                  page = 1;
+                }),
+              ),
+            ),
+            SizedBox(
+              width: 200,
+              child: DropdownButtonFormField<String>(
+                initialValue: status,
+                items: [
+                  const DropdownMenuItem(value: 'all', child: Text('Бүгд')),
+                  for (final e in statusLabels.entries)
+                    DropdownMenuItem(value: e.key, child: Text(e.value)),
+                ],
+                onChanged: (v) => setState(() {
+                  status = v ?? 'all';
+                  page = 1;
+                }),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          if (filtered.isEmpty)
+            EmptyState(
+              title: 'Даалгавар олдсонгүй.',
+              child: FilledButton(
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed('/tasks/new'),
+                  child: const Text('Даалгавар нэмэх')),
+            )
+          else ...[
+            for (final t in shown)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: RowItem(
+                  onTap: () =>
+                      Navigator.of(context).pushNamed('/tasks/${t.id}'),
+                  child: Row(children: [
+                    Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(t.title,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700)),
+                            Text(
+                                'Deadline: ${t.deadline} · ${t.actualMinutes}/${t.estimatedMinutes} мин',
+                                style: const TextStyle(
+                                    color: C.mut, fontSize: 12.5)),
+                          ]),
+                    ),
+                    Tag(priorityLabels[t.priority]![0],
+                        tone: priorityLabels[t.priority]![1]),
+                    const SizedBox(width: 6),
+                    Tag(statusLabels[t.status] ?? t.status, tone: 'gray'),
+                  ]),
+                ),
+              ),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              IconButton(
+                  tooltip: 'Өмнөх хуудас',
+                  onPressed:
+                      cur <= 1 ? null : () => setState(() => page = cur - 1),
+                  icon: const Icon(Icons.arrow_back)),
+              Text('$cur / $pages', style: const TextStyle(color: C.mut)),
+              IconButton(
+                  tooltip: 'Дараагийн хуудас',
+                  onPressed: cur >= pages
+                      ? null
+                      : () => setState(() => page = cur + 1),
+                  icon: const Icon(Icons.arrow_forward)),
+            ]),
+          ],
+        ],
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PageHeader(
           title: 'Ухаалаг цаг төлөвлөгч',
-          sub: '${_weekLabel(start, end)} · Хатуу хуваарь + сул цагт Study block',
+          sub:
+              '${_weekLabel(start, end)} · Хатуу хуваарь + сул цагт Study block',
           actions: [
-            OutlinedButton(onPressed: replan, child: const Text('Дахин төлөвлөх')),
+            OutlinedButton(
+                onPressed: replan, child: const Text('Дахин төлөвлөх')),
             FilledButton(
                 onPressed: () => Navigator.of(context).pushNamed('/tasks/new'),
                 child: const Text('+ Даалгавар нэмэх')),
@@ -137,134 +294,38 @@ class _PlannerPageState extends State<PlannerPage> {
         ),
         const SizedBox(height: 12),
         if (msg != null) (msgOk ? Notice(msg) : ErrorBanner(msg)),
-        if (nothingYet)
+        if (nothingYet) ...[
           CardBox(
             child: EmptyState(
-              title: 'Одоогоор төлөвлөгөө алга. Даалгавар нэмж Study block санал аваарай.',
+              title:
+                  'Одоогоор төлөвлөгөө алга. Даалгавар нэмж Study block санал аваарай.',
               child: FilledButton(
-                  onPressed: () => Navigator.of(context).pushNamed('/tasks/new'),
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed('/tasks/new'),
                   child: const Text('Даалгавар нэмэх')),
-            ),
-          )
-        else ...[
-          CardBox(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SectionTitle('Санал болгосон Study block'),
-                if (suggestions.isEmpty)
-                  Text(
-                    needsBlock.isNotEmpty
-                        ? 'Сул цаг олдсонгүй. Deadline эсвэл хугацааг өөрчилнө үү.'
-                        : 'Бүх даалгавар төлөвлөгдсөн байна. Шинэ даалгавар нэмбэл энд санал гарна.',
-                    style: const TextStyle(color: C.mut),
-                  )
-                else
-                  Wrap(spacing: 10, runSpacing: 10, children: [
-                    for (final s in suggestions)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                            color: C.priL, borderRadius: BorderRadius.circular(12)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${dayNames[weekday(s.date)]} ${s.start}–${s.end}',
-                                style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text('${titleOf(s.taskId!)} · ${(s.score * 100).round()}%',
-                                style: const TextStyle(color: C.mut, fontSize: 12.5)),
-                          ]),
-                          const SizedBox(width: 12),
-                          FilledButton(onPressed: () => add(s), child: const Text('Нэмэх')),
-                        ]),
-                      ),
-                  ]),
-              ],
             ),
           ),
           const SizedBox(height: 16),
-          WeekCalendar(
-            days: days,
-            onOpenTask: (id) => Navigator.of(context).pushNamed('/tasks/$id'),
-          ),
-        ],
-        const SizedBox(height: 16),
-        CardBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SectionTitle('Даалгаврууд'),
-              Wrap(spacing: 10, runSpacing: 10, children: [
-                SizedBox(
-                  width: 240,
-                  child: TextField(
-                    decoration: const InputDecoration(
-                        hintText: 'Хайх…', prefixIcon: Icon(Icons.search, size: 20)),
-                    onChanged: (v) => setState(() {
-                      q = v;
-                      page = 1;
-                    }),
-                  ),
-                ),
-                SizedBox(
-                  width: 200,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: status,
-                    items: [
-                      const DropdownMenuItem(value: 'all', child: Text('Бүгд')),
-                      for (final e in statusLabels.entries)
-                        DropdownMenuItem(value: e.key, child: Text(e.value)),
-                    ],
-                    onChanged: (v) => setState(() {
-                      status = v ?? 'all';
-                      page = 1;
-                    }),
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 12),
-              if (filtered.isEmpty)
-                EmptyState(
-                  title: 'Даалгавар олдсонгүй.',
-                  child: FilledButton(
-                      onPressed: () => Navigator.of(context).pushNamed('/tasks/new'),
-                      child: const Text('Даалгавар нэмэх')),
-                )
-              else ...[
-                for (final t in shown)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: RowItem(
-                      onTap: () => Navigator.of(context).pushNamed('/tasks/${t.id}'),
-                      child: Row(children: [
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                            Text(
-                                'Deadline: ${t.deadline} · ${t.actualMinutes}/${t.estimatedMinutes} мин',
-                                style: const TextStyle(color: C.mut, fontSize: 12.5)),
-                          ]),
-                        ),
-                        Tag(priorityLabels[t.priority]![0], tone: priorityLabels[t.priority]![1]),
-                        const SizedBox(width: 6),
-                        Tag(statusLabels[t.status] ?? t.status, tone: 'gray'),
-                      ]),
-                    ),
-                  ),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  IconButton(
-                      tooltip: 'Өмнөх хуудас',
-                      onPressed: cur <= 1 ? null : () => setState(() => page = cur - 1),
-                      icon: const Icon(Icons.arrow_back)),
-                  Text('$cur / $pages', style: const TextStyle(color: C.mut)),
-                  IconButton(
-                      tooltip: 'Дараагийн хуудас',
-                      onPressed: cur >= pages ? null : () => setState(() => page = cur + 1),
-                      icon: const Icon(Icons.arrow_forward)),
-                ]),
-              ],
+          taskCard,
+        ] else ...[
+          suggestCard,
+          const SizedBox(height: 16),
+          // Гар утас: Календарь | Даалгаврууд гэж хоёр таб.
+          // Өргөн дэлгэц: өмнөх шиг дараалан.
+          SectionTabs(
+            wide: Column(children: [
+              calendar,
+              const SizedBox(height: 16),
+              taskCard,
+            ]),
+            sections: [
+              TabSection('Календарь', calendar,
+                  icon: Icons.calendar_month_outlined),
+              TabSection('Даалгаврууд (${tasks.length})', taskCard,
+                  icon: Icons.checklist_rounded),
             ],
           ),
-        ),
+        ],
       ],
     );
   }
