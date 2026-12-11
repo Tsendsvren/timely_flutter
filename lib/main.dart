@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+import 'config/supabase_config.dart';
+import 'data/repository.dart';
 import 'state/app_state.dart';
 import 'widgets/theme.dart';
 import 'shell.dart';
@@ -14,17 +18,50 @@ import 'pages/shop.dart';
 import 'pages/profile.dart';
 import 'pages/admin_shop.dart';
 
-void main() => runApp(const TimelyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  TimelyRepository? repository;
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      anonKey: SupabaseConfig.anonKey,
+    );
+    repository = TimelyRepository(Supabase.instance.client);
+  } else {
+    debugPrint('Supabase тохируулаагүй (SUPABASE_URL / SUPABASE_ANON_KEY) — '
+        'санах ойн demo горимоор ажиллаж байна.');
+  }
+  runApp(TimelyApp(repository: repository));
+}
 
 class TimelyApp extends StatefulWidget {
-  const TimelyApp({super.key});
+  /// null бол санах ойн (mock) горим — тест болон Supabase-гүй ажиллуулалтад.
+  final TimelyRepository? repository;
+  const TimelyApp({super.key, this.repository});
 
   @override
   State<TimelyApp> createState() => _TimelyAppState();
 }
 
 class _TimelyAppState extends State<TimelyApp> {
-  final AppState state = AppState();
+  late final AppState state;
+  final GlobalKey<ScaffoldMessengerState> messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+
+  @override
+  void initState() {
+    super.initState();
+    state = AppState(repository: widget.repository)
+      ..onSyncError = (message) {
+        messengerKey.currentState
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text('Хадгалж чадсангүй: $message'),
+            behavior: SnackBarBehavior.floating,
+          ));
+      };
+    unawaited(state.init());
+  }
 
   @override
   void dispose() {
@@ -36,19 +73,21 @@ class _TimelyAppState extends State<TimelyApp> {
   Widget build(BuildContext context) {
     return AppScope(
       state: state,
-      child: const _TimelyMaterialApp(),
+      child: _TimelyMaterialApp(messengerKey: messengerKey),
     );
   }
 }
 
 class _TimelyMaterialApp extends StatelessWidget {
-  const _TimelyMaterialApp();
+  final GlobalKey<ScaffoldMessengerState> messengerKey;
+  const _TimelyMaterialApp({required this.messengerKey});
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return MaterialApp(
       title: 'Timely',
+      scaffoldMessengerKey: messengerKey,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),

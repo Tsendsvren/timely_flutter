@@ -11,7 +11,6 @@ import '../widgets/theme.dart';
 const _coverMs = 1900; // нүдээ бүрхсэн хугацаа
 const _peekMs = 1400; // нэг нүдээ нээж шагайх хугацаа
 const _catLook = Look(color: Color(0xFF6F8CFF)); // Timo — цэнхэр муур
-const _providers = ['Google', 'GitHub', 'Facebook', 'Apple', 'LinkedIn'];
 
 class _Reaction {
   final String emotion, text;
@@ -122,7 +121,7 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
   };
   Errors err = {};
   String serverErr = '';
-  String socialMessage = '';
+  String infoMessage = '';
   bool busy = false;
   bool showPw = false, showConfirm = false;
   String? focus;
@@ -150,7 +149,12 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     }
     for (final ctl in c.values) {
       ctl.addListener(() {
-        if (mounted) setState(() => serverErr = '');
+        if (mounted) {
+          setState(() {
+            serverErr = '';
+            infoMessage = '';
+          });
+        }
       });
     }
   }
@@ -195,7 +199,7 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
       isLogin = login;
       err = {};
       serverErr = '';
-      socialMessage = '';
+      infoMessage = '';
       showPw = false;
       showConfirm = false;
       touched.clear();
@@ -204,6 +208,41 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
   }
 
   Future<void> _submit() async {
+    final app = AppScope.of(context);
+    if (app.passwordRecoveryPending) {
+      final password = c['password']!.text;
+      final confirmation = c['confirm']!.text;
+      final errors = <String, String>{};
+      if (password.length < 8) {
+        errors['password'] = 'Нууц үг 8-аас дээш тэмдэгт байна';
+      }
+      if (password != confirmation) {
+        errors['confirm'] = 'Нууц үг таарахгүй байна';
+      }
+      setState(() {
+        err = errors;
+        serverErr = '';
+        infoMessage = '';
+      });
+      if (errors.isNotEmpty) return;
+
+      setState(() => busy = true);
+      final result = await app.completePasswordRecovery(password);
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        if (!result.ok) {
+          serverErr = result.error ?? 'Нууц үг шинэчилж чадсангүй';
+        }
+      });
+      if (!result.ok) return;
+      setState(() => success = true);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+      return;
+    }
+
     final v = _v;
     final er = validateAuth(
       name: v['name']!,
@@ -220,12 +259,22 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     setState(() => busy = true);
     await Future<void>.delayed(const Duration(milliseconds: 120));
     if (!mounted) return;
-    final app = AppScope.of(context);
-    final res = isLogin
+    final res = await (isLogin
         ? app.login(v['email']!, v['password']!)
         : app.signup(
-            name: v['name']!, email: v['email']!, password: v['password']!);
+            name: v['name']!, email: v['email']!, password: v['password']!));
+    if (!mounted) return;
     setState(() => busy = false);
+    // 202: бүртгэл үүссэн, гэхдээ имэйл баталгаажуулалт хүлээж байна.
+    if (!res.ok && res.code == 202) {
+      setState(() {
+        isLogin = true;
+        err = {};
+        serverErr = '';
+        infoMessage = res.error!;
+      });
+      return;
+    }
     if (!res.ok) {
       setState(() {
         if (res.field != null) {
@@ -240,6 +289,59 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+  }
+
+  Future<void> _forgotPassword(AppState app) async {
+    var requestedEmail = c['email']!.text.trim();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Нууц үг сэргээх'),
+        content: TextFormField(
+          initialValue: requestedEmail,
+          onChanged: (value) => requestedEmail = value,
+          autofocus: true,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Бүртгэлтэй имэйл',
+            prefixIcon: Icon(Icons.mail_outline),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Болих'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, requestedEmail.trim()),
+            child: const Text('Холбоос илгээх'),
+          ),
+        ],
+      ),
+    );
+    if (email == null || !mounted) return;
+    if (!isEmail(email)) {
+      setState(() => err = {'email': 'Имэйл хаяг буруу байна'});
+      return;
+    }
+
+    setState(() {
+      busy = true;
+      serverErr = '';
+      infoMessage = '';
+    });
+    final result = await app.sendPasswordResetEmail(email);
+    if (!mounted) return;
+    setState(() {
+      busy = false;
+      if (result.ok) {
+        infoMessage =
+            'Хэрэв энэ имэйл бүртгэлтэй бол нууц үг сэргээх холбоос илгээгдэнэ.';
+      } else {
+        serverErr = result.error ?? 'Холбоос илгээж чадсангүй';
+      }
+    });
   }
 
   Widget _pwField(String key, String label, bool shown, VoidCallback toggle) {
@@ -274,7 +376,8 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    if (app.user != null && !success) {
+    final recoveryMode = app.passwordRecoveryPending;
+    if (app.user != null && !success && !recoveryMode) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted)
           Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
@@ -304,12 +407,15 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Timo · Timely',
+          Text(recoveryMode ? 'Timo · Нууц үг сэргээх' : 'Timo · Timely',
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 22,
                   fontWeight: FontWeight.w700)),
-          const Text('Plan · Focus · Achieve',
+          Text(
+              recoveryMode
+                  ? 'Шинэ нууц үгээ тохируулна уу'
+                  : 'Plan · Focus · Achieve',
               style: TextStyle(color: Colors.white70, fontSize: 12.5)),
           const SizedBox(height: 14),
           AnimatedSwitcher(
@@ -332,21 +438,26 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
               size: 200,
               animate: true),
           const SizedBox(height: 8),
-          Text(isLogin ? 'Сайн байна уу!' : 'Тавтай морил!',
+          Text(
+              recoveryMode
+                  ? 'Шинэ нууц үг'
+                  : (isLogin ? 'Сайн байна уу!' : 'Тавтай морил!'),
               style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
                   fontWeight: FontWeight.w700)),
-          Text(isLogin ? 'Шинэ хэрэглэгч үү?' : 'Аль хэдийн бүртгэлтэй юу?',
-              style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white)),
-            onPressed: () => _switch(!isLogin),
-            child: Text(isLogin ? 'Бүртгүүлэх' : 'Нэвтрэх'),
-          ),
+          if (!recoveryMode) ...[
+            Text(isLogin ? 'Шинэ хэрэглэгч үү?' : 'Аль хэдийн бүртгэлтэй юу?',
+                style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white)),
+              onPressed: () => _switch(!isLogin),
+              child: Text(isLogin ? 'Бүртгүүлэх' : 'Нэвтрэх'),
+            ),
+          ],
         ],
       ),
     );
@@ -356,12 +467,16 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх',
+          Text(
+              recoveryMode
+                  ? 'Шинэ нууц үг тохируулах'
+                  : (isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх'),
               style:
                   const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
           const SizedBox(height: 14),
           ErrorBanner(serverErr),
-          if (!isLogin)
+          Notice(infoMessage),
+          if (!isLogin && !recoveryMode)
             FieldBox(
               label: 'Нэр',
               error: err['name'],
@@ -372,20 +487,29 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
                     prefixIcon: Icon(Icons.person_outline, size: 20)),
               ),
             ),
-          FieldBox(
-            label: 'Имэйл',
-            error: err['email'],
-            child: TextField(
-              controller: c['email'],
-              focusNode: nodes['email'],
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.mail_outline, size: 20)),
+          if (!recoveryMode)
+            FieldBox(
+              label: 'Имэйл',
+              error: err['email'],
+              child: TextField(
+                controller: c['email'],
+                focusNode: nodes['email'],
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.mail_outline, size: 20)),
+              ),
             ),
-          ),
-          _pwField('password', 'Нууц үг', showPw,
-              () => setState(() => showPw = !showPw)),
-          if (!isLogin)
+          _pwField('password', recoveryMode ? 'Шинэ нууц үг' : 'Нууц үг',
+              showPw, () => setState(() => showPw = !showPw)),
+          if (isLogin && !recoveryMode)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: busy ? null : () => _forgotPassword(app),
+                child: const Text('Нууц үг мартсан уу?'),
+              ),
+            ),
+          if (!isLogin || recoveryMode)
             _pwField('confirm', 'Нууц үг давтах', showConfirm,
                 () => setState(() => showConfirm = !showConfirm)),
           SizedBox(
@@ -395,36 +519,10 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
               onPressed: busy ? null : _submit,
               child: Text(busy
                   ? 'Түр хүлээнэ үү…'
-                  : (isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх')),
+                  : (recoveryMode
+                      ? 'Нууц үг хадгалах'
+                      : (isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх'))),
             ),
-          ),
-          const SizedBox(height: 16),
-          const Center(
-              child: Text('эсвэл social хаягаар',
-                  style: TextStyle(color: C.mut, fontSize: 12.5))),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in _providers)
-                OutlinedButton(
-                  onPressed: () => setState(() => socialMessage =
-                      '$p нэвтрэлт backend холбогдоогүй тул зөвхөн демо товч.'),
-                  child: Text(p),
-                ),
-            ],
-          ),
-          if (socialMessage.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(socialMessage,
-                  style: const TextStyle(color: C.mut, fontSize: 12.5)),
-            ),
-          const SizedBox(height: 14),
-          const Text(
-            'Демо: bolormaa@must.edu.mn / Secret123 (оюутан) · admin@must.edu.mn / Admin1234 (админ)',
-            style: TextStyle(color: C.mut, fontSize: 12.5),
           ),
         ],
       ),

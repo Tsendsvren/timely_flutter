@@ -29,6 +29,20 @@ class SeedData {
     required this.semesters,
     required this.shopItems,
   });
+
+  /// Supabase горимд: нэвтрээгүй үеийн хоосон төлөв.
+  factory SeedData.empty() => SeedData(
+        users: <User>[],
+        profiles: <String, Profile>{},
+        lessons: <Lesson>[],
+        tasks: <Task>[],
+        blocks: <Block>[],
+        commitments: <Commitment>[],
+        sessions: <Session>[],
+        grades: <Grade>[],
+        semesters: <String, List<SemesterResult?>>{},
+        shopItems: <ShopItem>[],
+      );
 }
 
 SeedData buildSeed() {

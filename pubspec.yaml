@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   curved_labeled_navigation_bar: ^2.0.6
+  supabase_flutter: ^2.12.0
 
 dev_dependencies:
   flutter_test:

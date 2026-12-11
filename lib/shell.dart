@@ -48,6 +48,9 @@ class Guard extends StatefulWidget {
 
 class _GuardState extends State<Guard> {
   String? _redirect(AppState app) {
+    if (app.passwordRecoveryPending && widget.route != '/authenticate') {
+      return '/authenticate?recovery=1';
+    }
     final u = app.user;
     if (u == null) return '/authenticate';
     if (widget.access == 'admin' && u.role != 'admin') return '/';
@@ -57,6 +60,10 @@ class _GuardState extends State<Guard> {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    // Supabase session сэргээгдэх хүртэл /authenticate руу буруу үсрэхгүй.
+    if (!app.ready) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final to = _redirect(app);
     if (to != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

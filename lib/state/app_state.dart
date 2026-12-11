@@ -1,22 +1,238 @@
-// store/AppContext.jsx-ийн Dart хувилбар. Бүх өгөгдөл санах ойд (mock), backend байхгүй.
+// store/AppContext.jsx-ийн Dart хувилбар.
+//
+// Хоёр горимтой:
+//  * repository == null  → бүх өгөгдөл санах ойд (mock, өмнөх шиг). Тест болон
+//    Supabase тохируулаагүй үед.
+//  * repository != null  → Supabase. UI өмнөхөөрөө синхрон ажиллаж (optimistic),
+//    өөрчлөлт бүр ЖИГДСЭН дарааллаар background-д Supabase руу бичигдэнэ. Бичилт
+//    алдвал snackbar-аар мэдэгдэж, серверийн төлөвөөр дахин ачаална.
+import 'dart:async';
 import 'package:flutter/widgets.dart';
 import '../core/dates.dart';
 import '../core/models.dart';
 import '../core/rewards.dart';
 import '../core/scheduler.dart';
 import '../core/validate.dart';
+import '../data/mappers.dart' show newUuid;
+import '../data/repository.dart'
+    show AdminStats, TimelyRepository, describeError;
 import '../data/seed.dart';
 
 class AppState extends ChangeNotifier {
-  AppState() : _d = buildSeed();
+  AppState({TimelyRepository? repository})
+      : _repo = repository,
+        _d = repository == null ? buildSeed() : SeedData.empty(),
+        ready = repository == null;
 
-  final SeedData _d;
+  final TimelyRepository? _repo;
+  SeedData _d;
   String? userId;
   bool darkMode = false;
+  bool passwordRecoveryPending = false;
+
+  /// Эхний session сэргээлт дууссан эсэх (mock горимд үргэлж true).
+  bool ready;
+
+  /// Бичилт алдахад UI (snackbar) мэдэгдэх callback.
+  void Function(String message)? onSyncError;
+
+  bool get isRemote => _repo != null;
+
+  AdminStats? _stats;
+  StreamSubscription<bool>? _authSub;
+  StreamSubscription<bool>? _recoverySub;
+  Future<void> _writeChain = Future<void>.value();
+
+  // ---------------- Supabase sync дэд бүтэц ----------------
+
+  /// Апп асахад хадгалагдсан session байвал өгөгдлийг ачаална.
+  Future<void> init() async {
+    final repo = _repo;
+    if (repo == null) return;
+    _authSub = repo.signedOut.listen((_) {
+      if (userId != null) _clearSession();
+    });
+    _recoverySub = repo.passwordRecovery.listen((_) {
+      passwordRecoveryPending = true;
+      final uid = repo.currentUserId;
+      if (uid != null && userId != uid) {
+        unawaited(_loadFor(uid).then((_) => _changed()).catchError((Object e) {
+          _reportError(e);
+        }));
+      }
+      _changed();
+    });
+    try {
+      final uid = repo.currentUserId;
+      if (uid != null) await _loadFor(uid);
+    } catch (e) {
+      _reportError(e);
+    }
+    ready = true;
+    _changed();
+  }
+
+  Future<ActionResult> sendPasswordResetEmail(String email) async {
+    final repo = _repo;
+    if (repo == null) {
+      return const ActionResult.err(
+          'Нууц үг сэргээхэд Supabase холболт шаардлагатай',
+          code: 501);
+    }
+    return repo.sendPasswordResetEmail(email.trim());
+  }
+
+  Future<ActionResult> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final repo = _repo;
+    if (repo != null) return repo.changePassword(currentPassword, newPassword);
+    final u = user;
+    if (u == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
+    if (u.password != currentPassword) {
+      return const ActionResult.err('Одоогийн нууц үг буруу байна',
+          field: 'currentPassword', code: 401);
+    }
+    u.password = newPassword;
+    _changed();
+    return const ActionResult.ok();
+  }
+
+  Future<ActionResult> completePasswordRecovery(String newPassword) async {
+    final repo = _repo;
+    if (repo == null) {
+      return const ActionResult.err(
+          'Нууц үг сэргээхэд Supabase холболт шаардлагатай',
+          code: 501);
+    }
+    if (!passwordRecoveryPending) {
+      return const ActionResult.err(
+          'Нууц үг сэргээх холбоос хүчингүй эсвэл хугацаа дууссан байна',
+          code: 401);
+    }
+    final result = await repo.updateRecoveredPassword(newPassword);
+    if (!result.ok) return result;
+    final uid = repo.currentUserId;
+    if (uid == null) {
+      return const ActionResult.err(
+          'Шинэ нууц үг хадгалагдсан ч нэвтрэх session олдсонгүй. Нэвтэрч орно уу',
+          code: 401);
+    }
+    try {
+      await _loadFor(uid);
+      passwordRecoveryPending = false;
+      _changed();
+      return const ActionResult.ok();
+    } catch (e) {
+      return ActionResult.err(describeError(e), code: 503);
+    }
+  }
+
+  Future<ActionResult> deleteAccount(String password) async {
+    final repo = _repo;
+    if (repo != null) {
+      final result = await repo.deleteAccount(password);
+      if (!result.ok) return result;
+      await repo.signOut();
+      _clearSession();
+      return const ActionResult.ok();
+    }
+
+    final u = user;
+    if (u == null) {
+      return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
+    }
+    if (u.password != password) {
+      return const ActionResult.err('Нууц үг буруу байна',
+          field: 'password', code: 401);
+    }
+    final uid = u.id;
+    _d
+      ..users.removeWhere((x) => x.id == uid)
+      ..lessons.removeWhere((x) => x.userId == uid)
+      ..tasks.removeWhere((x) => x.userId == uid)
+      ..blocks.removeWhere((x) => x.userId == uid)
+      ..commitments.removeWhere((x) => x.userId == uid)
+      ..sessions.removeWhere((x) => x.userId == uid)
+      ..grades.removeWhere((x) => x.userId == uid);
+    _d.profiles.remove(uid);
+    _d.semesters.remove(uid);
+    _clearSession();
+    return const ActionResult.ok();
+  }
+
+  Future<void> _loadFor(String uid) async {
+    final snap = await _repo!.loadAll(uid);
+    _d = snap.data;
+    _stats = snap.stats;
+    darkMode = snap.darkMode;
+    userId = uid;
+  }
+
+  /// Бичилт алдсаны дараа серверийн бодит төлөвөөр дахин ачаална.
+  Future<void> _resync() async {
+    final repo = _repo;
+    final uid = userId;
+    if (repo == null || uid == null) return;
+    try {
+      final snap = await repo.loadAll(uid);
+      if (userId != uid) return; // завсарт гарсан бол
+      _d = snap.data;
+      _stats = snap.stats;
+      darkMode = snap.darkMode;
+      _changed();
+    } catch (_) {
+      // сүлжээгүй хэвээр: local төлөв хэвээр үлдэнэ
+    }
+  }
+
+  void _clearSession() {
+    userId = null;
+    profileTabIndex = 0;
+    darkMode = false;
+    passwordRecoveryPending = false;
+    _stats = null;
+    if (_repo != null) _d = SeedData.empty();
+    _changed();
+  }
+
+  void _reportError(Object e) => onSyncError?.call(describeError(e));
+
+  /// Бичилтийг дараалалд оруулна (FK-ийн дараалал алдагдахгүй: task → block → session).
+  void _remote(Future<void> Function(TimelyRepository r) job) {
+    final repo = _repo;
+    if (repo == null) return;
+    _writeChain = _writeChain.then((_) async {
+      try {
+        await job(repo);
+      } catch (e) {
+        _reportError(e);
+        await _resync();
+      }
+    });
+  }
+
+  void _earn(PointEntry e) {
+    final uid = userId;
+    if (uid == null) return;
+    _remote((r) => r.insertEarn(uid, e));
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _recoverySub?.cancel();
+    super.dispose();
+  }
 
   void setDarkMode(bool value) {
     if (darkMode == value) return;
     darkMode = value;
+    final uid = userId;
+    if (uid != null) _remote((r) => r.setDarkMode(uid, value));
     _changed();
   }
 
@@ -24,7 +240,16 @@ class AppState extends ChangeNotifier {
   List<User> get users => _d.users;
   List<ShopItem> get shopItems => _d.shopItems;
   List<Task> get allTasks => _d.tasks;
-  int get purchases => _d.purchases;
+  int get purchases => _repo == null ? _d.purchases : (_stats?.purchases ?? 0);
+
+  /// Нийт бүртгэлтэй хэрэглэгч (Supabase горимд admin_stats()-аас).
+  int get userCount =>
+      _repo == null ? _d.users.length : (_stats?.users ?? _d.users.length);
+
+  /// `member` эрхтэй хэрэглэгчийн тоо.
+  int get memberCount => _repo == null
+      ? _d.users.where((u) => u.role == 'member').length
+      : (_stats?.members ?? 0);
 
   User? get user {
     for (final u in _d.users) {
@@ -85,12 +310,47 @@ class AppState extends ChangeNotifier {
   SchedCtx schedCtx() =>
       SchedCtx(lessons: lessons, commitments: commitments, blocks: blocks);
 
-  String _nid(String p) => '$p${++_d.seq}';
+  String _nid(String p) => _repo == null ? '$p${++_d.seq}' : newUuid();
 
   void _changed() => notifyListeners();
 
   // ---------------- AUTH ----------------
-  ActionResult login(String email, String password) {
+  Future<ActionResult> login(String email, String password) async {
+    final repo = _repo;
+    if (repo == null) return _loginLocal(email, password);
+    final r = await repo.signIn(email.trim(), password);
+    if (!r.ok) return r;
+    try {
+      await _loadFor(r.data as String);
+    } catch (e) {
+      await repo.signOut();
+      return ActionResult.err(describeError(e), code: 503);
+    }
+    _changed();
+    return ActionResult.ok(data: user);
+  }
+
+  Future<ActionResult> signup(
+      {required String name,
+      required String email,
+      required String password}) async {
+    final repo = _repo;
+    if (repo == null) {
+      return _signupLocal(name: name, email: email, password: password);
+    }
+    final r = await repo.signUp(name.trim(), email.trim(), password);
+    if (!r.ok) return r; // 202 = имэйл баталгаажуулалт хүлээж байна
+    try {
+      await _loadFor(r.data as String);
+    } catch (e) {
+      await repo.signOut();
+      return ActionResult.err(describeError(e), code: 503);
+    }
+    _changed();
+    return const ActionResult.ok(code: 201);
+  }
+
+  ActionResult _loginLocal(String email, String password) {
     for (final u in _d.users) {
       if (u.email.toLowerCase() == email.toLowerCase() &&
           u.password == password) {
@@ -102,7 +362,7 @@ class AppState extends ChangeNotifier {
     return const ActionResult.err('Имэйл эсвэл нууц үг буруу', code: 401);
   }
 
-  ActionResult signup(
+  ActionResult _signupLocal(
       {required String name, required String email, required String password}) {
     if (_d.users.any((x) => x.email.toLowerCase() == email.toLowerCase())) {
       return const ActionResult.err('Энэ имэйл бүртгэлтэй байна',
@@ -127,9 +387,13 @@ class AppState extends ChangeNotifier {
   }
 
   void logout() {
-    userId = null;
-    profileTabIndex = 0;
-    _changed();
+    final wasRemote = _repo != null;
+    _clearSession();
+    if (wasRemote) {
+      // Дараалалд үлдсэн бичилтүүд дууссаны дараа session-г хаана.
+      final repo = _repo!;
+      _writeChain = _writeChain.then((_) => repo.signOut());
+    }
   }
 
   ActionResult updateProfile({required String name, required String email}) {
@@ -142,8 +406,13 @@ class AppState extends ChangeNotifier {
     if (u == null) {
       return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
     }
+    final emailChanged = u.email.toLowerCase() != email.toLowerCase();
     u.name = name.trim();
     u.email = email;
+    final uid = u.id;
+    final newName = u.name;
+    _remote((r) =>
+        r.updateProfile(uid, newName, newEmail: emailChanged ? email : null));
     _changed();
     return const ActionResult.ok();
   }
@@ -162,6 +431,7 @@ class AppState extends ChangeNotifier {
         courseName: courseName.trim(),
         credits: credits);
     _d.grades.add(g);
+    _remote((r) => r.upsertGrade(g));
     _changed();
     return ActionResult.ok(code: 201, data: g);
   }
@@ -189,6 +459,7 @@ class AppState extends ChangeNotifier {
     if (components != null) g.components = components;
     if (examName != null) g.examName = examName;
     if (examMax != null) g.examMax = examMax;
+    _remote((r) => r.upsertGrade(g));
     _changed();
     return const ActionResult.ok();
   }
@@ -199,6 +470,7 @@ class AppState extends ChangeNotifier {
     if (_d.grades.length == before) {
       return const ActionResult.err('Хичээл олдсонгүй', code: 404);
     }
+    _remote((r) => r.deleteGrade(id));
     _changed();
     return const ActionResult.ok();
   }
@@ -213,6 +485,9 @@ class AppState extends ChangeNotifier {
     profile.gpaTarget = target;
     profile.targetCredits = targetCredits;
     profile.targetSemesters = targetSemesters;
+    final saved = [...semesters];
+    _remote(
+        (r) => r.saveGpaGoal(saved, target, targetCredits, targetSemesters));
     _changed();
     return const ActionResult.ok();
   }
@@ -237,6 +512,7 @@ class AppState extends ChangeNotifier {
       end: end,
     );
     _d.commitments.add(c);
+    _remote((r) => r.upsertCommitment(c));
     _changed();
     return ActionResult.ok(code: 201, data: c);
   }
@@ -259,6 +535,7 @@ class AppState extends ChangeNotifier {
       ..days = ([...days]..sort())
       ..start = start
       ..end = end;
+    _remote((r) => r.upsertCommitment(c));
     _changed();
     return const ActionResult.ok();
   }
@@ -269,6 +546,7 @@ class AppState extends ChangeNotifier {
     if (_d.commitments.length == before) {
       return const ActionResult.err('Ачаалал олдсонгүй', code: 404);
     }
+    _remote((r) => r.deleteCommitment(id));
     _changed();
     return const ActionResult.ok();
   }
@@ -296,6 +574,7 @@ class AppState extends ChangeNotifier {
         start: start,
         end: end);
     _d.blocks.add(b);
+    _remote((r) => r.upsertBlock(b));
     _changed();
     return ActionResult.ok(code: 201, data: b);
   }
@@ -317,17 +596,21 @@ class AppState extends ChangeNotifier {
 
     b.status = status;
     var earned = 0;
+    PointEntry? entry;
     if (earns) {
       b.pointsRewarded = true;
       earned = 15;
-      p.pointsLog.add(PointEntry(
+      entry = PointEntry(
         date: dateFromTimestamp(DateTime.now().millisecondsSinceEpoch),
         amount: 15,
         reason: 'Study block биелүүлсэн',
         key: 'block:$id',
         sourceId: id,
-      ));
+      );
+      p.pointsLog.add(entry);
     }
+    _remote((r) => r.upsertBlock(b));
+    if (entry != null) _earn(entry);
     _changed();
     return ActionResult.ok(pointsEarned: earned);
   }
@@ -367,6 +650,7 @@ class AppState extends ChangeNotifier {
       notes: notes,
     );
     _d.tasks.add(t);
+    _remote((r) => r.upsertTask(t));
     _changed();
     return ActionResult.ok(code: 201, data: t);
   }
@@ -406,6 +690,7 @@ class AppState extends ChangeNotifier {
       ..priority = priority
       ..estimatedMinutes = int.parse(estimatedMinutes.trim())
       ..notes = notes ?? t.notes;
+    _remote((r) => r.upsertTask(t));
     _changed();
     return const ActionResult.ok();
   }
@@ -429,14 +714,17 @@ class AppState extends ChangeNotifier {
       ..status = 'completed'
       ..completedAt = date
       ..pointsRewarded = true;
+    _remote((r) => r.upsertTask(t));
     if (earned > 0) {
-      p.pointsLog.add(PointEntry(
+      final entry = PointEntry(
         date: date,
         amount: earned,
         reason: 'Даалгавар дуусгасан: ${t.title}',
         key: 'task:$id',
         sourceId: id,
-      ));
+      );
+      p.pointsLog.add(entry);
+      _earn(entry);
     }
     _changed();
     return ActionResult.ok(pointsEarned: earned);
@@ -453,6 +741,7 @@ class AppState extends ChangeNotifier {
     _d.tasks.removeWhere((x) => x.id == id);
     _d.blocks
         .removeWhere((b) => b.taskId == id); // planner-д өнчин блок үлдэхгүй
+    _remote((r) => r.deleteTask(id)); // блокууд серверт cascade-аар устна
     _changed();
     return const ActionResult.ok();
   }
@@ -510,6 +799,7 @@ class AppState extends ChangeNotifier {
       status: 'running',
     );
     _d.sessions.add(s);
+    _remote((r) => r.upsertSession(s));
     _changed();
     return ActionResult.ok(code: 201, data: s);
   }
@@ -552,8 +842,10 @@ class AppState extends ChangeNotifier {
 
     final p = _d.profiles[userId!]!;
     var earned = 0;
+    final newEntries = <PointEntry>[];
     void addEntry(PointEntry e) {
       p.pointsLog.add(e);
+      newEntries.add(e);
       earned += e.amount;
     }
 
@@ -606,6 +898,9 @@ class AppState extends ChangeNotifier {
     s.pointsEarned = earned;
     final task = taskById(s.taskId);
     if (task != null) task.actualMinutes += minutes;
+    _remote((r) => r.upsertSession(s));
+    if (task != null) _remote((r) => r.upsertTask(task));
+    newEntries.forEach(_earn);
     _changed();
     return ActionResult.ok(pointsEarned: earned, data: s);
   }
@@ -640,6 +935,8 @@ class AppState extends ChangeNotifier {
       sourceId: id,
     ));
     _d.purchases++;
+    // Серверт баланс дахин шалгагдаж, оноо хасах мөр + өмчлөл атомикаар үүснэ.
+    _remote((r) => r.buyItem(id));
     _changed();
     return const ActionResult.ok();
   }
@@ -664,6 +961,7 @@ class AppState extends ChangeNotifier {
       p.equipped.removeWhere((x) => shopItem(x)?.type == item.type);
       p.equipped.add(id);
     }
+    _remote((r) => r.toggleEquip(id));
     _changed();
     return const ActionResult.ok();
   }
@@ -705,6 +1003,7 @@ class AppState extends ChangeNotifier {
         pricePoints: int.parse(pricePoints.trim()),
         look: look);
     _d.shopItems.add(item);
+    _remote((r) => r.upsertShopItem(item));
     _changed();
     return ActionResult.ok(code: 201, data: item);
   }
@@ -737,6 +1036,7 @@ class AppState extends ChangeNotifier {
       ..type = type
       ..pricePoints = int.parse(pricePoints.trim())
       ..look = look;
+    _remote((r) => r.upsertShopItem(existing));
     _changed();
     return const ActionResult.ok();
   }
@@ -750,6 +1050,7 @@ class AppState extends ChangeNotifier {
       return const ActionResult.err('Бараа олдсонгүй', code: 404);
     }
     item.isActive = false;
+    _remote((r) => r.upsertShopItem(item));
     _changed();
     return const ActionResult.ok();
   }

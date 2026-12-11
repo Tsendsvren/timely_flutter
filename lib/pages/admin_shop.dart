@@ -121,7 +121,7 @@ class _AdminShopPageState extends State<AdminShopPage> {
     final pages = (filtered.length / _pageSize).ceil().clamp(1, 9999).toInt();
     final cur = page.clamp(1, pages).toInt();
     final shown = filtered.skip((cur - 1) * _pageSize).take(_pageSize).toList();
-    final activeUsers = app.users.where((u) => u.role == 'member').length;
+    final activeUsers = app.memberCount;
 
     final list = CardBox(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

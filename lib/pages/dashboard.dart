@@ -455,7 +455,7 @@ class _AdminHome extends StatelessWidget {
               tone: 'amb'),
           StatCard(
               label: 'Хэрэглэгч',
-              value: '${app.users.length}',
+              value: '${app.userCount}',
               icon: Icons.people_outline,
               tone: 'grn'),
         ]),

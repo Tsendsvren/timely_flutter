@@ -5,6 +5,8 @@ import 'package:timely_flutter/core/models.dart';
 import 'package:timely_flutter/core/dates.dart';
 import 'package:timely_flutter/state/app_state.dart';
 import 'package:timely_flutter/widgets/theme.dart';
+import 'package:timely_flutter/pages/authenticate.dart';
+import 'package:timely_flutter/pages/profile.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -12,6 +14,108 @@ void main() {
     await tester.pumpWidget(const TimelyApp());
     await tester.pump();
     expect(find.byType(TimelyApp), findsOneWidget);
+  });
+
+  testWidgets('login page exposes password recovery', (tester) async {
+    final app = AppState();
+    await tester.pumpWidget(AppScope(
+      state: app,
+      child: const MaterialApp(
+        home: Scaffold(body: AuthenticatePage()),
+      ),
+    ));
+
+    expect(find.text('Нууц үг мартсан уу?'), findsOneWidget);
+    final passwordField = find.byType(TextField).last;
+    expect(tester.widget<TextField>(passwordField).obscureText, isTrue);
+    final revealPassword = find.byTooltip('Нууц үг харуулах');
+    await tester.ensureVisible(revealPassword);
+    await tester.tap(revealPassword);
+    await tester.pump();
+    expect(tester.widget<TextField>(passwordField).obscureText, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    app.dispose();
+  });
+
+  testWidgets('password recovery dialog closes safely after submit',
+      (tester) async {
+    final app = AppState();
+    await tester.pumpWidget(AppScope(
+      state: app,
+      child: const MaterialApp(
+        home: Scaffold(body: AuthenticatePage()),
+      ),
+    ));
+
+    final recoveryLink = find.text('Нууц үг мартсан уу?');
+    await tester.ensureVisible(recoveryLink);
+    await tester.tap(recoveryLink);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final dialogEmail = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(dialogEmail, 'student@example.com');
+    await tester.tap(find.text('Холбоос илгээх'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Нууц үг сэргээхэд Supabase холболт шаардлагатай'),
+        findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    app.dispose();
+  });
+
+  testWidgets('profile exposes password and account controls', (tester) async {
+    final app = AppState();
+    await app.login('bolormaa@must.edu.mn', 'Secret123');
+    await tester.pumpWidget(AppScope(
+      state: app,
+      child: MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: ProfilePage()),
+        ),
+      ),
+    ));
+    await tester.pump();
+
+    expect(find.text('Нууц үг солих'), findsNWidgets(2));
+    expect(find.text('Бүртгэл устгах'), findsNWidgets(2));
+    var revealPassword = find.byTooltip('Нууц үг харуулах');
+    expect(revealPassword, findsNWidgets(3));
+    await tester.ensureVisible(revealPassword.first);
+    await tester.tap(revealPassword.first);
+    await tester.pump();
+    expect(find.byTooltip('Нууц үг харуулах'), findsNWidgets(2));
+    expect(find.byTooltip('Нууц үг нуух'), findsOneWidget);
+
+    final deleteButton = find.text('Бүртгэл устгах').last;
+    await tester.ensureVisible(deleteButton);
+    await tester.tap(deleteButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final dialog = find.byType(AlertDialog);
+    final deletePassword = find
+        .descendant(
+          of: dialog,
+          matching: find.byType(TextField),
+        )
+        .first;
+    expect(tester.widget<TextField>(deletePassword).obscureText, isTrue);
+    final dialogRevealPassword = find.descendant(
+      of: dialog,
+      matching: find.byTooltip('Нууц үг харуулах'),
+    );
+    await tester.ensureVisible(dialogRevealPassword);
+    await tester.tap(dialogRevealPassword);
+    await tester.pump();
+    expect(tester.widget<TextField>(deletePassword).obscureText, isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    app.dispose();
   });
 
   test('custom grade breakdown is normalized to 100', () {

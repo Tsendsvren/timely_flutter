@@ -281,7 +281,7 @@ class FieldBox extends StatelessWidget {
 }
 
 /// Хэлбэржсэн текст талбар (алдаа гарвал улаан хүрээтэй).
-class AppField extends StatelessWidget {
+class AppField extends StatefulWidget {
   final TextEditingController controller;
   final String? error;
   final String? hintText;
@@ -309,20 +309,56 @@ class AppField extends StatelessWidget {
   });
 
   @override
+  State<AppField> createState() => _AppFieldState();
+}
+
+class _AppFieldState extends State<AppField> {
+  late bool _obscure;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscure = widget.obscure;
+  }
+
+  @override
+  void didUpdateWidget(covariant AppField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.obscure != widget.obscure) {
+      _obscure = widget.obscure;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final suffix = widget.obscure
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.suffix != null) widget.suffix!,
+              IconButton(
+                tooltip: _obscure ? 'Нууц үг харуулах' : 'Нууц үг нуух',
+                icon: Icon(_obscure
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ],
+          )
+        : widget.suffix;
     return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      enabled: enabled,
-      obscureText: obscure,
-      maxLines: obscure ? 1 : maxLines,
-      keyboardType: keyboardType,
-      inputFormatters: inputFormatters,
-      onChanged: onChanged,
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      enabled: widget.enabled,
+      obscureText: _obscure,
+      maxLines: _obscure ? 1 : widget.maxLines,
+      keyboardType: widget.keyboardType,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
       decoration: InputDecoration(
-        hintText: hintText,
+        hintText: widget.hintText,
         suffixIcon: suffix,
-        enabledBorder: error != null
+        enabledBorder: widget.error != null
             ? OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(color: C.red))
