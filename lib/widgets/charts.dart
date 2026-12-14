@@ -1,4 +1,3 @@
-// WorkloadChart.jsx болон GpaGoal-ийн багана график.
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
@@ -76,7 +75,6 @@ class BarPoint {
   const BarPoint(this.label, this.value, {this.filled = true});
 }
 
-/// 0–4.0 хүртэлх голчийн багана график. `filled: false` бол зорилтын (гэрэлтэй) багана.
 class GpaBars extends StatelessWidget {
   final List<BarPoint> points;
   const GpaBars({super.key, required this.points});

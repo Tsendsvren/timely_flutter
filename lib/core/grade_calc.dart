@@ -85,7 +85,6 @@ class NeededExam {
       this.letter, this.gradePoint, this.min, this.exam, this.possible);
 }
 
-/// Үсгэн дүн бүрт шалгалтаас хэдэн оноо хэрэгтэй вэ.
 List<NeededExam> neededExam(int attendance, int lab, int quiz) {
   final base = attendance + lab + quiz;
   return gradeScale.where((s) => s.letter != 'F').map((s) {
@@ -136,7 +135,6 @@ class GpaRequired {
       this.remainingCredits, this.required, this.feasible);
 }
 
-/// Төгсөх нийт кредит болон улирлын тохиргоогоор үлдсэн GPA-г тооцно.
 GpaRequired requiredAverage(List<SemesterResult?> list, double target,
     {int totalSemesters = 9, int totalCredits = 130}) {
   final cur = currentGPA(list);

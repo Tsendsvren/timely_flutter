@@ -1,4 +1,3 @@
-// lib/companion/*.js-ийн Dart хувилбар: муурын сэтгэл санаа, эрч хүч, дотно байдал, үг.
 import 'dates.dart';
 import 'grade_calc.dart';
 import 'models.dart';

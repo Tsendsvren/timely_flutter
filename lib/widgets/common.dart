@@ -1,4 +1,3 @@
-// components/ui.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme.dart';
@@ -237,7 +236,6 @@ class Notice extends StatelessWidget {
   }
 }
 
-/// Label + талбар + алдааны мөр.
 class FieldBox extends StatelessWidget {
   final String label;
   final String? error;
@@ -280,7 +278,6 @@ class FieldBox extends StatelessWidget {
   }
 }
 
-/// Хэлбэржсэн текст талбар (алдаа гарвал улаан хүрээтэй).
 class AppField extends StatefulWidget {
   final TextEditingController controller;
   final String? error;
@@ -368,7 +365,6 @@ class _AppFieldState extends State<AppField> {
   }
 }
 
-/// Segmented (job/club/habit гэх мэт).
 class Segmented<T> extends StatelessWidget {
   final List<(T, String)> options;
   final T value;
@@ -454,7 +450,6 @@ class StatCard extends StatelessWidget {
   }
 }
 
-/// Нарийн дэлгэц дээр нэг багана, өргөн дэлгэц дээр хоёр багана.
 class TwoCol extends StatelessWidget {
   final Widget left, right;
   final int leftFlex, rightFlex;
@@ -486,8 +481,6 @@ class TwoCol extends StatelessWidget {
   }
 }
 
-/// Тоон статистикийн мөр (2-3 карт). Нарийн дэлгэц дээр хэвтээ гүйлгэдэг
-/// нягт мөр болгож, босоо зайг хэмнэнэ.
 class StatsRow extends StatelessWidget {
   final List<Widget> children;
   const StatsRow({super.key, required this.children});
@@ -524,7 +517,6 @@ class StatsRow extends StatelessWidget {
   }
 }
 
-/// Мөр бүрийн саарал дэвсгэртэй хайрцаг (React-ийн `.row-item`).
 class RowItem extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -561,7 +553,6 @@ const Map<String, List<String>> commitmentTypes = {
   'habit': ['Дадал', 'grn'],
 };
 
-/// Градиент акцент бүхий дугуй үндсэн товч (A+D загвар).
 class GradientButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget child;
@@ -620,7 +611,6 @@ class GradientButton extends StatelessWidget {
   }
 }
 
-/// SectionTabs-ийн нэг хэсэг.
 class TabSection {
   final String label;
   final IconData? icon;
@@ -628,12 +618,6 @@ class TabSection {
   const TabSection(this.label, this.child, {this.icon});
 }
 
-/// Нарийн дэлгэц (гар утас) дээр урт хуудсыг хэсэг хэсгээр нь табаар
-/// (нэг дор нэг хэсгийг) харуулна. Өргөн дэлгэц дээр `wide` (хуучин
-/// зохион байгуулалт) хэвээр харагдана.
-///
-/// `index` + `onChanged` өгвөл хуудас таб-аа өөрөө удирдана.
-/// `narrowHeader` нь зөвхөн нарийн дэлгэц дээр таб-уудын дээр гарна.
 class SectionTabs extends StatefulWidget {
   final List<TabSection> sections;
   final Widget? wide;
@@ -750,8 +734,6 @@ class _TabPill extends StatelessWidget {
   }
 }
 
-/// Дарахад дэлгэрдэг/хураагддаг карт. Ховор хэрэглэдэг эсвэл урт
-/// агуулгыг анхнаасаа нууж, дэлгэцийг богиносгоход ашиглана.
 class CollapseCard extends StatefulWidget {
   final String title;
   final Widget? badge;

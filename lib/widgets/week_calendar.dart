@@ -1,4 +1,3 @@
-// components/WeekCalendar.jsx-ийн Dart хувилбар: өдөр сонгох таб + цагийн тор.
 import 'package:flutter/material.dart';
 import '../core/dates.dart';
 import 'common.dart';

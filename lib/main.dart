@@ -98,7 +98,6 @@ class _TimelyMaterialApp extends StatelessWidget {
   }
 }
 
-/// routes.js-тэй таарсан маршрутууд. access: guest | member | admin
 Route<dynamic> _onGenerateRoute(RouteSettings settings) {
   final uri = Uri.parse(settings.name ?? '/');
   final path = uri.path;

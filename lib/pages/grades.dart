@@ -1,4 +1,3 @@
-// pages/GradesPage.jsx + components/WhatIfSlider.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/grade_calc.dart';
@@ -607,8 +606,6 @@ class _GradesPageState extends State<GradesPage> {
           ],
         ),
         const SizedBox(height: 16),
-        // Гар утас: Оноо | Үр дүн | Хичээл нэмэх гэсэн 3 таб, дээр нь
-        // нийт дүнгийн жижиг мөр (слайдер хөдөлгөхөд шууд харагдана).
         SectionTabs(
           narrowHeader: _TotalStrip(result: result),
           wide: TwoCol(left: left, right: right),
@@ -646,7 +643,6 @@ class _GradeComponentEdit {
   }
 }
 
-/// Нарийн дэлгэц дээр таб-ын дээр байнга харагдах нийт дүнгийн мөр.
 class _TotalStrip extends StatelessWidget {
   final GradeCalc? result;
   const _TotalStrip({required this.result});

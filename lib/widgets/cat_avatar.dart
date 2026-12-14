@@ -1,4 +1,3 @@
-// components/Avatar.jsx-ийн Dart хувилбар — CustomPainter-ээр зурсан cartoon муур.
 // emotion: happy | excited | sad | shy | peek | sleepy | proud | comfort | tired
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -21,7 +20,6 @@ const Map<String, _Pose> _poses = {
   'proud': _Pose(38, -38, 12, 0, 0, false),
   'comfort': _Pose(100, -100, -10, -8, 8, false),
   'tired': _Pose(-4, 4, -34, -18, 18, false),
-  // Timo-ийн нэмэлт сэтгэл хөдлөл (Timely Mascot design sheet)
   'angry': _Pose(-4, 4, 18, 8, -8, false),
   'surprised': _Pose(42, -42, 14, 0, 0, false),
   'thinking': _Pose(8, -128, 4, 0, 6, false),
@@ -87,7 +85,6 @@ class CatPainter extends CustomPainter {
     }
     final front = basePose.front;
 
-    // ---- halo ----
     if (glow) {
       final rect = Rect.fromCircle(center: const Offset(60, 62), radius: 68);
       canvas.drawCircle(
@@ -115,12 +112,10 @@ class CatPainter extends CustomPainter {
       }
     }
 
-    // ---- shadow ----
     canvas.drawOval(
         Rect.fromCenter(center: const Offset(60, 115), width: 64, height: 7.6),
         _fill(_ink, 0.1));
 
-    // ---- tail ----
     canvas.save();
     canvas.translate(42, 98);
     canvas.rotate(basePose.tail * math.pi / 180);
@@ -133,8 +128,6 @@ class CatPainter extends CustomPainter {
     canvas.drawCircle(const Offset(16, 62), 6.2, _fill(Colors.white));
     canvas.drawCircle(const Offset(16, 62), 6.2, _stroke(line, 1.5));
     canvas.restore();
-
-    // ---- legs ----
     for (final pair in const [
       [46.0, 44.0],
       [74.0, 76.0]
@@ -157,7 +150,6 @@ class CatPainter extends CustomPainter {
       }
     }
 
-    // ---- body ----
     final bodyPath = Path()
       ..moveTo(40, 64)
       ..cubicTo(32, 84, 34, 101, 60, 101)
@@ -169,14 +161,11 @@ class CatPainter extends CustomPainter {
         Rect.fromCenter(center: const Offset(60, 85), width: 29, height: 27),
         _fill(Colors.white, 0.95));
 
-    // ---- activity props ----
     if (activity == 'study' && !front) _book(canvas);
     if (activity == 'cup' && !front) _cup(canvas);
 
-    // ---- arms (нүд дарахгүй үед биеийн урд) ----
     if (!front) _arms(canvas, armL, armR, body, line, front);
 
-    // ---- head ----
     _ear(canvas, basePose.earL, const Offset(31, 38), body, line, left: true);
     _ear(canvas, basePose.earR, const Offset(89, 38), body, line, left: false);
     for (final pts in const [
@@ -218,7 +207,6 @@ class CatPainter extends CustomPainter {
     canvas.drawLine(const Offset(106, 47), const Offset(89, 52), wh);
     canvas.drawLine(const Offset(107, 57), const Offset(89, 57.5), wh);
 
-    // ---- shop items ----
     if (look.hat != null) {
       final h = look.hat!;
       final edge = _shade(h, -0.3);
@@ -258,7 +246,6 @@ class CatPainter extends CustomPainter {
           const Offset(56, 45), const Offset(64, 45), _stroke(_ink, 3));
     }
 
-    // ---- нүд дарахад гар нүүрний урд ----
     if (front) _arms(canvas, armL, armR, body, line, front);
 
     if (emotion == 'celebrate') {
@@ -636,7 +623,6 @@ class CatPainter extends CustomPainter {
       old.look.crown != look.crown;
 }
 
-/// Муур аватар. `animate: true` үед зөөлөн дээш доош хөдөлнө.
 class CatAvatar extends StatefulWidget {
   final List<ShopItem> items;
   final Look? lookOverride;

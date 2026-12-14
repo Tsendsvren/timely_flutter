@@ -1,4 +1,3 @@
-// pages/Profile.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/validate.dart';
 import '../state/app_state.dart';

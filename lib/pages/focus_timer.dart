@@ -1,4 +1,3 @@
-// pages/FocusTimer.jsx-ийн Dart хувилбар.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/companion.dart';

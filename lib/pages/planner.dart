@@ -1,4 +1,3 @@
-// pages/Planner.jsx + components/SuggestionStrip.jsx-ийн Dart хувилбар.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/dates.dart';
@@ -310,8 +309,6 @@ class _PlannerPageState extends State<PlannerPage> {
         ] else ...[
           suggestCard,
           const SizedBox(height: 16),
-          // Гар утас: Календарь | Даалгаврууд гэж хоёр таб.
-          // Өргөн дэлгэц: өмнөх шиг дараалан.
           SectionTabs(
             wide: Column(children: [
               calendar,

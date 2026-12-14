@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// styles/app.css-ийн өнгөний токенууд.
 class C {
   static const bg = Color(0xFFF5F2FF); // lavender off-white
   static const card = Colors.white;
@@ -100,7 +99,6 @@ Color toneBg(String tone) {
   }
 }
 
-/// Сүлжээний үндсэн өнгө (progress, bar гэх мэт).
 Color toneSolid(String tone) {
   switch (tone) {
     case 'lesson':

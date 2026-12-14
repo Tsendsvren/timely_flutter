@@ -1,8 +1,3 @@
-// lib/dates.js-ийн Dart хувилбар.
-/// Төхөөрөмжийн орон нутгийн өнөөдрийн огноо.
-///
-/// Getter ашигласан учир апп асч байх хугацаанд хоног солигдоход утга дахин
-/// тооцогдож, огноо 2026-10-22-т тогтмол үлдэхгүй.
 String get today {
   final now = DateTime.now();
   return _fmt(DateTime(now.year, now.month, now.day));
@@ -29,7 +24,6 @@ String _fmt(DateTime x) =>
 
 String addDays(String d, int n) => _fmt(_parse(d).add(Duration(days: n)));
 
-/// Даваа = 0 ... Ням = 6
 int weekday(String d) => _parse(d).weekday - 1;
 
 String weekStart(String d) => addDays(d, -weekday(d));
@@ -60,7 +54,6 @@ String dateFromTimestamp(int ms) =>
 int daysBetween(String from, String to) =>
     _parse(to).difference(_parse(from)).inDays;
 
-/// "2026-10-22" -> "Пүрэв, 10-р сарын 22"
 String humanDate(String iso) {
   final p = iso.split('-').map(int.parse).toList();
   return '${fullDayNames[weekday(iso)]}, ${p[1]}-р сарын ${p[2]}';

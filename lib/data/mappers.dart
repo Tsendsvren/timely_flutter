@@ -1,19 +1,11 @@
-// Supabase (Postgres) мөр ↔ Dart модель хөрвүүлэлт. Цэвэр функцүүд (сүлжээ ашиглахгүй).
-//
-// Дүрэм:
-//  * date  → 'YYYY-MM-DD' (String)   * time → 'HH:mm' (DB 'HH:mm:ss' буцаадаг тул тайрна)
-//  * timestamptz ↔ epoch миллисекунд (Session.startedAt/endedAt)
-//  * numeric нь JSON-д int эсвэл double ирдэг тул үргэлж num-аар уншина.
 import 'dart:math';
 import 'package:flutter/painting.dart' show Color;
 import '../core/models.dart';
 
 typedef DbRow = Map<String, dynamic>;
 
-// ---------------- туслах ----------------
 final Random _rng = Random.secure();
 
-/// RFC 4122 v4 UUID. Клиент талд ID үүсгэснээр optimistic update хийх боломжтой.
 String newUuid() {
   final b = List<int>.generate(16, (_) => _rng.nextInt(256));
   b[6] = (b[6] & 0x0f) | 0x40;
@@ -54,7 +46,7 @@ Color? hexToColor(Object? v) {
 String _isoUtc(int ms) =>
     DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toIso8601String();
 
-// ---------------- lessons ----------------
+//lessons
 Lesson lessonFromRow(DbRow r) => Lesson(
       id: r['id'] as String,
       userId: r['user_id'] as String,
@@ -65,7 +57,7 @@ Lesson lessonFromRow(DbRow r) => Lesson(
       room: _s(r['room']),
     );
 
-// ---------------- tasks ----------------
+//tasks
 Task taskFromRow(DbRow r) => Task(
       id: r['id'] as String,
       userId: r['user_id'] as String,
@@ -98,7 +90,7 @@ DbRow taskToRow(Task t) => {
       'points_rewarded': t.pointsRewarded,
     };
 
-// ---------------- blocks ----------------
+//blocks
 Block blockFromRow(DbRow r) => Block(
       id: r['id'] as String,
       userId: r['user_id'] as String,
@@ -121,7 +113,7 @@ DbRow blockToRow(Block b) => {
       'points_rewarded': b.pointsRewarded,
     };
 
-// ---------------- commitments ----------------
+//commitments
 Commitment commitmentFromRow(DbRow r) => Commitment(
       id: r['id'] as String,
       userId: r['user_id'] as String,
@@ -142,15 +134,15 @@ DbRow commitmentToRow(Commitment c) => {
       'end_time': c.end,
     };
 
-// ---------------- focus sessions ----------------
+//focus sessions
 Session sessionFromRow(DbRow r) => Session(
       id: r['id'] as String,
       userId: r['user_id'] as String,
       taskId: (r['task_id'] as String?) ?? '',
       blockId: r['block_id'] as String?,
       date: ymd(r['session_date']),
-      startedAt: DateTime.parse(r['started_at'] as String)
-          .millisecondsSinceEpoch,
+      startedAt:
+          DateTime.parse(r['started_at'] as String).millisecondsSinceEpoch,
       plannedMinutes: _i(r['planned_minutes']),
       minutes: _i(r['minutes']),
       pointsEarned: _i(r['points_earned']),
@@ -174,7 +166,7 @@ DbRow sessionToRow(Session s) => {
       'status': s.status,
     };
 
-// ---------------- grades ----------------
+//grades
 Grade gradeFromRow(DbRow r, List<GradeComponent> components) => Grade(
       id: r['id'] as String,
       userId: r['user_id'] as String,
@@ -212,13 +204,12 @@ GradeComponent gradeComponentFromRow(DbRow r) => GradeComponent(
       score: _i(r['score']),
     );
 
-/// `replace_grade_components` RPC-ийн jsonb параметр (дараалал = position).
 List<DbRow> gradeComponentsToJson(List<GradeComponent> list) => [
       for (final c in list)
         {'name': c.name, 'max_score': c.maxScore, 'score': c.score}
     ];
 
-// ---------------- semesters ----------------
+//semesters
 SemesterResult semesterFromRow(DbRow r) => SemesterResult(
       semester: _i(r['semester']),
       gpa: _d(r['gpa']),
@@ -232,7 +223,7 @@ List<DbRow> semestersToJson(List<SemesterResult?> list) => [
           {'semester': s.semester, 'gpa': s.gpa, 'credits': s.credits}
     ];
 
-// ---------------- shop ----------------
+//shop
 ShopItem shopItemFromRow(DbRow r) => ShopItem(
       id: r['id'] as String,
       name: _s(r['name']),
@@ -259,7 +250,7 @@ DbRow shopItemToRow(ShopItem i) => {
       'look_crown': i.look.crown,
     };
 
-// ---------------- points ----------------
+//points
 PointEntry pointEntryFromRow(DbRow r) => PointEntry(
       date: ymd(r['entry_date']),
       amount: _i(r['amount']),

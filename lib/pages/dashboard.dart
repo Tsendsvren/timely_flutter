@@ -1,4 +1,3 @@
-// pages/Dashboard.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/companion.dart' show NextStep;
 import '../core/dates.dart';
@@ -230,8 +229,6 @@ class DashboardPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Гар утас: статистик дээр нь, доор нь 3 таб (Өнөөдөр | Ачаалал | Timo).
-        // Өргөн дэлгэц: өмнөх 2 баганат зохион байгуулалт.
         SectionTabs(
           narrowHeader: stats,
           wide: TwoCol(
@@ -279,7 +276,6 @@ class _Metric extends StatelessWidget {
       );
 }
 
-/// Өнөөдрийн хуваарь: эхний 4 мөрийг л үзүүлж, "Бүгдийг харах"-аар дэлгэнэ.
 class _ScheduleCard extends StatefulWidget {
   final List<_Item> items;
   final int studyDone, studyTotal;

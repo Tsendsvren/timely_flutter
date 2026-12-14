@@ -1,4 +1,3 @@
-// pages/Commitments.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/dates.dart';
 import '../core/models.dart';
@@ -21,7 +20,7 @@ class _CommitmentsPageState extends State<CommitmentsPage> {
   String start = '18:00';
   String end = '19:30';
   String? editId;
-  int tab = 0; // гар утсан дээр: 0 = жагсаалт, 1 = нэмэх/засах
+  int tab = 0;
   Errors err = {};
   String msg = '';
 

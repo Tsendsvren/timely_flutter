@@ -176,7 +176,6 @@ class SemesterResult {
       {required this.semester, required this.gpa, required this.credits});
 }
 
-/// Аватарын харагдах байдал (React дахь `look` объект).
 class Look {
   final Color? color;
   final Color? hat;
@@ -210,7 +209,6 @@ class ShopItem {
   });
 }
 
-/// Үйлдлийн үр дүн (React дахь `{ ok, error, field, code }`).
 class ActionResult {
   final bool ok;
   final String? error;

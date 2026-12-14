@@ -1,4 +1,3 @@
-// pages/GpaGoal.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/grade_calc.dart';
 import '../core/models.dart';
@@ -125,7 +124,6 @@ class _GpaGoalPageState extends State<GpaGoalPage> {
     setState(() => msg = 'Хадгалагдлаа');
   }
 
-  /// Улирлын нэг талбар: шошгогүй (hint-тэй), алдаа гарвал доор нь жижиг мөр.
   Widget _semField(
       TextEditingController c, String hint, String? error, TextInputType kb) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

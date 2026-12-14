@@ -1,4 +1,3 @@
-// components/CatCompanion.jsx + useCompanion.js-ийн Dart хувилбар.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/companion.dart';
@@ -8,7 +7,6 @@ import 'cat_avatar.dart';
 import 'common.dart';
 import 'theme.dart';
 
-/// Нэвтэрсэн оюутны өгөгдлөөс муурын төлөвийг гаргана. Админд null.
 CompanionState? companionFor(AppState app, {int shift = 0, DateTime? now}) {
   final user = app.user;
   final profile = app.profile;
@@ -33,14 +31,11 @@ CompanionState? companionFor(AppState app, {int shift = 0, DateTime? now}) {
   );
 }
 
-/// Амьд хамтрагч муур: яриа бөмбөлөг, сэтгэл/эрч хүч/дотно байдлын заагч.
-/// Муур дээр дарвал энхрийлүүлж, өөр үг хэлнэ.
 class CatCompanion extends StatefulWidget {
   final double size;
   final bool meters;
   final bool hideNextStep;
 
-  /// Focus Timer шиг тусгай үед төлөвийг дарж бичнэ.
   final CompanionState Function(CompanionState base)? overrideState;
   final void Function(NextStep step)? onNextStep;
 
@@ -65,7 +60,6 @@ class _CatCompanionState extends State<CatCompanion> {
   @override
   void initState() {
     super.initState();
-    // Эрч хүч, хоцролт цагаас хамаарах тул минут тутам шинэчилнэ.
     _tick = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
     });

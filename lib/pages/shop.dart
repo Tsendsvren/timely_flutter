@@ -1,4 +1,3 @@
-// pages/Shop.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../state/app_state.dart';

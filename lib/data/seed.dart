@@ -1,4 +1,3 @@
-// mocks/data.js-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/dates.dart';
 import '../core/models.dart';
@@ -30,7 +29,6 @@ class SeedData {
     required this.shopItems,
   });
 
-  /// Supabase горимд: нэвтрээгүй үеийн хоосон төлөв.
   factory SeedData.empty() => SeedData(
         users: <User>[],
         profiles: <String, Profile>{},

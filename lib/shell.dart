@@ -1,4 +1,3 @@
-// App.jsx-ийн Guard + components/Layout.jsx-ийн Dart хувилбар.
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +18,6 @@ const _memberNav = [
   ('/gamification/shop', 'Аватарын дэлгүүр', Icons.storefront_outlined),
   ('/profile', 'Профайл', Icons.person_outline),
 ];
-// Доод navigation-д гарах үндсэн 4 хэсэг (бусад нь drawer-т).
 const _memberBottom = [
   ('/', 'Нүүр', Icons.home_rounded),
   ('/planner', 'Төлөвлөгч', Icons.calendar_month_rounded),
@@ -32,7 +30,6 @@ const _adminNav = [
   ('/profile', 'Профайл', Icons.person_outline),
 ];
 
-/// Нэвтрээгүй бол /authenticate руу, admin биш бол / руу шилжүүлнэ.
 class Guard extends StatefulWidget {
   final String access, route;
   final Widget child;
@@ -60,7 +57,6 @@ class _GuardState extends State<Guard> {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    // Supabase session сэргээгдэх хүртэл /authenticate руу буруу үсрэхгүй.
     if (!app.ready) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -130,7 +126,6 @@ class AppShell extends StatelessWidget {
         ]),
       );
     }
-    // Гар утас: дугуй "floating" доод navigation + бусад хэсгийг drawer-ээр.
     final bottomItems = user.role == 'admin' ? _adminNav : _memberBottom;
     return Scaffold(
       key: scaffoldKey,
@@ -218,8 +213,6 @@ class _BottomNav extends StatelessWidget {
               label: 'Бусад',
               labelStyle: labelStyle),
       ],
-      // letIndexChange-ийг true байлгаж callback ажиллах ёстой.
-      // "Бусад" callback нь drawer нээнэ; бусад табууд хуудас сольж байна.
       letIndexChange: (_) => true,
       onTap: (i) {
         if (showMore && i == moreIndex) {

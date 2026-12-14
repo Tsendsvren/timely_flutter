@@ -1,4 +1,3 @@
-// pages/AdminShop.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../core/validate.dart';

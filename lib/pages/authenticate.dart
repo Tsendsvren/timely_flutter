@@ -1,4 +1,3 @@
-// pages/Authenticate.jsx-ийн Dart хувилбар: муур бичсэн зүйлд хариу үйлдэл үзүүлнэ.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/models.dart';
@@ -8,9 +7,9 @@ import '../widgets/cat_avatar.dart';
 import '../widgets/common.dart';
 import '../widgets/theme.dart';
 
-const _coverMs = 1900; // нүдээ бүрхсэн хугацаа
-const _peekMs = 1400; // нэг нүдээ нээж шагайх хугацаа
-const _catLook = Look(color: Color(0xFF6F8CFF)); // Timo — цэнхэр муур
+const _coverMs = 1900;
+const _peekMs = 1400;
+const _catLook = Look(color: Color(0xFF6F8CFF));
 
 class _Reaction {
   final String emotion, text;
@@ -127,7 +126,7 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
   String? focus;
   final Set<String> touched = {};
   bool peeking = false;
-  bool success = false; // амжилттай нэвтэрсний дараах баяр
+  bool success = false;
   Timer? _timer;
 
   @override
@@ -159,7 +158,6 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
     }
   }
 
-  // Нууц үг бичиж байх үед муур заримдаа нэг нүдээ нээж шагайна.
   void _syncPeek() {
     _timer?.cancel();
     final covering = focus == 'password' || focus == 'confirm';
@@ -265,7 +263,6 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
             name: v['name']!, email: v['email']!, password: v['password']!));
     if (!mounted) return;
     setState(() => busy = false);
-    // 202: бүртгэл үүссэн, гэхдээ имэйл баталгаажуулалт хүлээж байна.
     if (!res.ok && res.code == 202) {
       setState(() {
         isLogin = true;

@@ -1,11 +1,3 @@
-// store/AppContext.jsx-ийн Dart хувилбар.
-//
-// Хоёр горимтой:
-//  * repository == null  → бүх өгөгдөл санах ойд (mock, өмнөх шиг). Тест болон
-//    Supabase тохируулаагүй үед.
-//  * repository != null  → Supabase. UI өмнөхөөрөө синхрон ажиллаж (optimistic),
-//    өөрчлөлт бүр ЖИГДСЭН дарааллаар background-д Supabase руу бичигдэнэ. Бичилт
-//    алдвал snackbar-аар мэдэгдэж, серверийн төлөвөөр дахин ачаална.
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import '../core/dates.dart';
@@ -30,10 +22,8 @@ class AppState extends ChangeNotifier {
   bool darkMode = false;
   bool passwordRecoveryPending = false;
 
-  /// Эхний session сэргээлт дууссан эсэх (mock горимд үргэлж true).
   bool ready;
 
-  /// Бичилт алдахад UI (snackbar) мэдэгдэх callback.
   void Function(String message)? onSyncError;
 
   bool get isRemote => _repo != null;
@@ -43,9 +33,6 @@ class AppState extends ChangeNotifier {
   StreamSubscription<bool>? _recoverySub;
   Future<void> _writeChain = Future<void>.value();
 
-  // ---------------- Supabase sync дэд бүтэц ----------------
-
-  /// Апп асахад хадгалагдсан session байвал өгөгдлийг ачаална.
   Future<void> init() async {
     final repo = _repo;
     if (repo == null) return;
@@ -172,7 +159,6 @@ class AppState extends ChangeNotifier {
     userId = uid;
   }
 
-  /// Бичилт алдсаны дараа серверийн бодит төлөвөөр дахин ачаална.
   Future<void> _resync() async {
     final repo = _repo;
     final uid = userId;
@@ -184,9 +170,7 @@ class AppState extends ChangeNotifier {
       _stats = snap.stats;
       darkMode = snap.darkMode;
       _changed();
-    } catch (_) {
-      // сүлжээгүй хэвээр: local төлөв хэвээр үлдэнэ
-    }
+    } catch (_) {}
   }
 
   void _clearSession() {
@@ -201,7 +185,6 @@ class AppState extends ChangeNotifier {
 
   void _reportError(Object e) => onSyncError?.call(describeError(e));
 
-  /// Бичилтийг дараалалд оруулна (FK-ийн дараалал алдагдахгүй: task → block → session).
   void _remote(Future<void> Function(TimelyRepository r) job) {
     final repo = _repo;
     if (repo == null) return;
@@ -236,17 +219,14 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
-  // ---------------- getters ----------------
   List<User> get users => _d.users;
   List<ShopItem> get shopItems => _d.shopItems;
   List<Task> get allTasks => _d.tasks;
   int get purchases => _repo == null ? _d.purchases : (_stats?.purchases ?? 0);
 
-  /// Нийт бүртгэлтэй хэрэглэгч (Supabase горимд admin_stats()-аас).
   int get userCount =>
       _repo == null ? _d.users.length : (_stats?.users ?? _d.users.length);
 
-  /// `member` эрхтэй хэрэглэгчийн тоо.
   int get memberCount => _repo == null
       ? _d.users.where((u) => u.role == 'member').length
       : (_stats?.members ?? 0);
@@ -264,10 +244,8 @@ class AppState extends ChangeNotifier {
 
   int _spent(Profile p) => p.spendLog.fold(0, (t, e) => t + e.amount);
 
-  /// Нийт цуглуулсан оноо (level үүгээр тооцогдоно, худалдан авалтаар буурахгүй).
   int get earnedPoints => profile == null ? 0 : totalPoints(profile!.pointsLog);
 
-  /// Зарцуулж болох үлдэгдэл.
   int get points => profile == null ? 0 : earnedPoints - _spent(profile!);
 
   int balanceOf(String uid) {
@@ -314,7 +292,6 @@ class AppState extends ChangeNotifier {
 
   void _changed() => notifyListeners();
 
-  // ---------------- AUTH ----------------
   Future<ActionResult> login(String email, String password) async {
     final repo = _repo;
     if (repo == null) return _loginLocal(email, password);
@@ -339,7 +316,7 @@ class AppState extends ChangeNotifier {
       return _signupLocal(name: name, email: email, password: password);
     }
     final r = await repo.signUp(name.trim(), email.trim(), password);
-    if (!r.ok) return r; // 202 = имэйл баталгаажуулалт хүлээж байна
+    if (!r.ok) return r;
     try {
       await _loadFor(r.data as String);
     } catch (e) {
@@ -390,7 +367,6 @@ class AppState extends ChangeNotifier {
     final wasRemote = _repo != null;
     _clearSession();
     if (wasRemote) {
-      // Дараалалд үлдсэн бичилтүүд дууссаны дараа session-г хаана.
       final repo = _repo!;
       _writeChain = _writeChain.then((_) => repo.signOut());
     }
@@ -417,7 +393,6 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok();
   }
 
-  // ---------------- COURSE GRADES ----------------
   ActionResult addGrade(String courseName, int credits) {
     if (_d.grades.any((g) =>
         g.userId == userId &&
@@ -492,7 +467,6 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok();
   }
 
-  // ---------------- COMMITMENTS ----------------
   ActionResult addCommitment(
       {required String title,
       required String type,
@@ -551,7 +525,6 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok();
   }
 
-  // ---------------- STUDY BLOCKS ----------------
   ActionResult addBlock(
       {required String taskId,
       required String date,
@@ -615,7 +588,6 @@ class AppState extends ChangeNotifier {
     return ActionResult.ok(pointsEarned: earned);
   }
 
-  // ---------------- TASKS ----------------
   ActionResult addTask({
     required String title,
     String course = '',
@@ -739,14 +711,12 @@ class AppState extends ChangeNotifier {
       return const ActionResult.err('Энэ даалгаварт эрх байхгүй', code: 403);
     }
     _d.tasks.removeWhere((x) => x.id == id);
-    _d.blocks
-        .removeWhere((b) => b.taskId == id); // planner-д өнчин блок үлдэхгүй
-    _remote((r) => r.deleteTask(id)); // блокууд серверт cascade-аар устна
+    _d.blocks.removeWhere((b) => b.taskId == id);
+    _remote((r) => r.deleteTask(id));
     _changed();
     return const ActionResult.ok();
   }
 
-  // ---------------- FOCUS TIMER ----------------
   Session? get runningSession {
     for (final s in _d.sessions) {
       if (s.userId == userId && s.status == 'running') return s;
@@ -905,7 +875,6 @@ class AppState extends ChangeNotifier {
     return ActionResult.ok(pointsEarned: earned, data: s);
   }
 
-  // ---------------- SHOP / AVATAR ----------------
   ActionResult buyItem(String id) {
     if (userId == null) {
       return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
@@ -935,13 +904,11 @@ class AppState extends ChangeNotifier {
       sourceId: id,
     ));
     _d.purchases++;
-    // Серверт баланс дахин шалгагдаж, оноо хасах мөр + өмчлөл атомикаар үүснэ.
     _remote((r) => r.buyItem(id));
     _changed();
     return const ActionResult.ok();
   }
 
-  /// Авсан барааг өмсөх / тайлах. Нэг төрөлд нэг бараа өмсөнө.
   ActionResult toggleEquip(String id) {
     if (userId == null) {
       return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
@@ -966,7 +933,6 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok();
   }
 
-  // ---------------- ADMIN ----------------
   ActionResult _adminGuard() {
     if (userId == null) {
       return const ActionResult.err('Нэвтрэх шаардлагатай', code: 401);
@@ -1041,7 +1007,6 @@ class AppState extends ChangeNotifier {
     return const ActionResult.ok();
   }
 
-  /// Soft delete: аль хэдийн авсан хэрэглэгчдийн аватар эвдрэхгүй.
   ActionResult deleteShopItem(String id) {
     final g = _adminGuard();
     if (!g.ok) return g;
@@ -1056,7 +1021,6 @@ class AppState extends ChangeNotifier {
   }
 }
 
-/// Widget мод руу AppState-ийг түгээнэ.
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({super.key, required AppState state, required super.child})
       : super(notifier: state);
@@ -1064,7 +1028,6 @@ class AppScope extends InheritedNotifier<AppState> {
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
 
-  /// initState дотор ашиглах (dependOn... тэнд зөвшөөрөгддөггүй).
   static AppState read(BuildContext context) =>
       context.getInheritedWidgetOfExactType<AppScope>()!.notifier!;
 }

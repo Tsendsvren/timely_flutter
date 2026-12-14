@@ -1,18 +1,15 @@
-// Supabase-тэй харилцах цорын ганц давхарга. supabase_flutter-ийг зөвхөн энд импортолно.
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart' hide User, Session;
 import '../core/models.dart';
 import 'mappers.dart';
 import 'seed.dart';
 
-/// Админ самбарын нэгтгэсэн тоо (`admin_stats()` RPC).
 class AdminStats {
   final int users, members, purchases;
   const AdminStats(
       {required this.users, required this.members, required this.purchases});
 }
 
-/// Нэвтэрсэн хэрэглэгчийн бүх өгөгдлийн агшин зураг.
 class RemoteSnapshot {
   final SeedData data;
   final bool darkMode;
@@ -21,7 +18,6 @@ class RemoteSnapshot {
       {required this.data, required this.darkMode, this.stats});
 }
 
-/// Алдааг хэрэглэгчид харуулах монгол мессеж болгоно.
 String describeError(Object e) {
   if (e is PostgrestException) {
     switch (e.hint) {
@@ -58,9 +54,6 @@ class TimelyRepository {
 
   final SupabaseClient _c;
 
-  // ====================================================================
-  // AUTH
-  // ====================================================================
   String? get currentUserId => _c.auth.currentUser?.id;
 
   /// Token дууссан/гарсан үед `true` дамжуулна.
@@ -72,7 +65,6 @@ class TimelyRepository {
       .where((s) => s.event == AuthChangeEvent.passwordRecovery)
       .map((_) => true);
 
-  /// Амжилттай бол `data` дотор хэрэглэгчийн uuid (String) буцна.
   Future<ActionResult> signIn(String email, String password) async {
     try {
       final res =
@@ -89,7 +81,6 @@ class TimelyRepository {
     }
   }
 
-  /// Имэйл баталгаажуулалт асаалттай төсөлд session үүсэхгүй тул code 202 + мессеж буцаана.
   Future<ActionResult> signUp(
       String name, String email, String password) async {
     try {
@@ -104,8 +95,6 @@ class TimelyRepository {
       if (user == null) {
         return const ActionResult.err('Бүртгэхэд алдаа гарлаа', code: 500);
       }
-      // Имэйл баталгаажуулалт асаалттай үед бүртгэлтэй имэйлд алдаа өгөхгүй,
-      // харин `identities` хоосон хэрэглэгч буцаадаг (имэйл илрүүлэхээс хамгаалах).
       final ids = user.identities;
       if (ids != null && ids.isEmpty) {
         return const ActionResult.err('Энэ имэйл бүртгэлтэй байна',
@@ -127,9 +116,7 @@ class TimelyRepository {
   Future<void> signOut() async {
     try {
       await _c.auth.signOut();
-    } catch (_) {
-      // сүлжээгүй байсан ч local session цэвэрлэгдэнэ
-    }
+    } catch (_) {}
   }
 
   Future<ActionResult> sendPasswordResetEmail(String email) async {
@@ -235,11 +222,6 @@ class TimelyRepository {
         code: int.tryParse(e.statusCode ?? '') ?? 400);
   }
 
-  // ====================================================================
-  // READ — нэвтэрсэн хэрэглэгчийн бүх өгөгдлийг татах
-  // ====================================================================
-
-  /// PostgREST нэг хүсэлтэд 1000 мөр хүртэл буцаадаг тул хуудаслаж бүгдийг авна.
   Future<List<DbRow>> _all(
       String table, String col, String id, String orderA, String orderB) async {
     const page = 1000;
@@ -367,15 +349,10 @@ class TimelyRepository {
     );
   }
 
-  // ====================================================================
-  // WRITE — бүгд идемпотент (upsert/delete) тул дахин оролдоход аюулгүй
-  // ====================================================================
   Future<void> setDarkMode(String uid, bool value) async {
     await _c.from('profiles').update({'dark_mode': value}).eq('id', uid);
   }
 
-  /// Нэр шууд хадгалагдана. Имэйл өөрчлөх бол Supabase Auth баталгаажуулах
-  /// имэйл илгээнэ; баталгаажсаны дараа trigger `profiles.email`-г шинэчилнэ.
   Future<void> updateProfile(String uid, String name,
       {String? newEmail}) async {
     await _c.from('profiles').update({'name': name}).eq('id', uid);
@@ -389,7 +366,6 @@ class TimelyRepository {
   }
 
   Future<void> deleteTask(String id) async {
-    // blocks нь FK cascade-ээр, focus_sessions.task_id нь set null-аар шийдэгдэнэ.
     await _c.from('tasks').delete().eq('id', id);
   }
 
@@ -409,7 +385,6 @@ class TimelyRepository {
     await _c.from('focus_sessions').upsert(sessionToRow(s));
   }
 
-  /// Хичээлийн мөр + задаргааг (атомик RPC-ээр) хадгална.
   Future<void> upsertGrade(Grade g) async {
     await _c.from('grades').upsert(gradeToRow(g));
     await _c.rpc('replace_grade_components', params: {
@@ -432,7 +407,6 @@ class TimelyRepository {
     });
   }
 
-  /// Оноо нэмэх. Ижил `entry_key` байвал (аль хэдийн олгосон) чимээгүй алгасна.
   Future<void> insertEarn(String uid, PointEntry e) async {
     try {
       await _c.from('point_entries').insert(pointEntryToRow(uid, e));
