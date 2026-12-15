@@ -213,7 +213,7 @@ class _AdminShopPageState extends State<AdminShopPage> {
             options: const [
               ('clothes', 'Хувцас'),
               ('color', 'Өнгө'),
-              ('accessory', '')
+              ('accessory', 'Хэрэгсэл')
             ],
             value: type,
             onChanged: (v) => setState(() => type = v),
