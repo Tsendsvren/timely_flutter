@@ -236,14 +236,15 @@ class CatPainter extends CustomPainter {
       canvas.drawPath(crown, _stroke(const Color(0xFFC98211), 1.2));
     }
     if (look.glasses) {
+      final glassesColor = look.glassesColor ?? _ink;
       for (final x in [32.0, 64.0]) {
         final r = RRect.fromRectAndRadius(
             Rect.fromLTWH(x, 37.5, 24, 16), const Radius.circular(6.5));
-        canvas.drawRRect(r, _fill(_ink, 0.88));
-        canvas.drawRRect(r, _stroke(_ink, 2.5));
+        canvas.drawRRect(r, _fill(glassesColor, 0.88));
+        canvas.drawRRect(r, _stroke(glassesColor, 2.5));
       }
       canvas.drawLine(
-          const Offset(56, 45), const Offset(64, 45), _stroke(_ink, 3));
+          const Offset(56, 45), const Offset(64, 45), _stroke(glassesColor, 3));
     }
 
     if (front) _arms(canvas, armL, armR, body, line, front);
@@ -620,6 +621,7 @@ class CatPainter extends CustomPainter {
       old.look.color != look.color ||
       old.look.hat != look.hat ||
       old.look.glasses != look.glasses ||
+      old.look.glassesColor != look.glassesColor ||
       old.look.crown != look.crown;
 }
 

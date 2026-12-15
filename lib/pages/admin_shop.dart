@@ -28,7 +28,7 @@ const _swatches = [
 
 Look _lookOf(String type, Color c) => type == 'color'
     ? Look(color: c)
-    : (type == 'clothes' ? Look(hat: c) : const Look(glasses: true));
+    : (type == 'clothes' ? Look(hat: c) : Look(glasses: true, glassesColor: c));
 
 class AdminShopPage extends StatefulWidget {
   const AdminShopPage({super.key});
@@ -104,7 +104,8 @@ class _AdminShopPageState extends State<AdminShopPage> {
       name.text = i.name;
       price.text = '${i.pricePoints}';
       type = i.type;
-      color = i.look.color ?? i.look.hat ?? _defaultColor;
+      color =
+          i.look.color ?? i.look.hat ?? i.look.glassesColor ?? _defaultColor;
       err = {};
       msg = '';
     });
@@ -212,7 +213,7 @@ class _AdminShopPageState extends State<AdminShopPage> {
             options: const [
               ('clothes', 'Хувцас'),
               ('color', 'Өнгө'),
-              ('accessory', 'Хэрэгсэл')
+              ('accessory', '')
             ],
             value: type,
             onChanged: (v) => setState(() => type = v),

@@ -349,7 +349,7 @@ SeedData buildSeed() {
           name: 'Нарны шил',
           type: 'accessory',
           pricePoints: 300,
-          look: const Look(glasses: true)),
+          look: const Look(glasses: true, glassesColor: Color(0xFF1B1B2F))),
       ShopItem(
           id: 'S04',
           name: 'Ягаан өнгө',

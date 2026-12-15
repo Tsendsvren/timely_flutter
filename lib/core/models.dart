@@ -180,13 +180,21 @@ class Look {
   final Color? color;
   final Color? hat;
   final bool glasses;
+  final Color? glassesColor;
   final bool crown;
-  const Look({this.color, this.hat, this.glasses = false, this.crown = false});
+  const Look({
+    this.color,
+    this.hat,
+    this.glasses = false,
+    this.glassesColor,
+    this.crown = false,
+  });
 
   Look merge(Look o) => Look(
         color: o.color ?? color,
         hat: o.hat ?? hat,
         glasses: o.glasses || glasses,
+        glassesColor: o.glassesColor ?? glassesColor,
         crown: o.crown || crown,
       );
 

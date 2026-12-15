@@ -1,4 +1,3 @@
-// pages/TaskNew.jsx + TaskEdit.jsx + components/TaskForm.jsx-ийн Dart хувилбар.
 import 'package:flutter/material.dart';
 import '../core/dates.dart';
 import '../core/validate.dart';
@@ -9,7 +8,6 @@ import '../widgets/theme.dart';
 const _kinds = [('lab', 'Лаб'), ('quiz', 'Сорил'), ('assignment', 'Бие даалт')];
 const _priorities = [('high', 'Өндөр'), ('med', 'Дунд'), ('low', 'Бага')];
 
-/// taskId == null бол шинэ даалгавар, өгөгдсөн бол засах.
 class TaskFormPage extends StatefulWidget {
   final String? taskId;
   const TaskFormPage({super.key, this.taskId});

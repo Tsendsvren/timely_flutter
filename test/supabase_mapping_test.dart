@@ -110,6 +110,27 @@ void main() {
       expect(back.look.crown, isTrue);
     });
 
+    test('shop glasses color round trips', () {
+      final item = ShopItem(
+        id: 'i2',
+        name: 'Цэнхэр шил',
+        type: 'accessory',
+        pricePoints: 300,
+        look: const Look(
+          glasses: true,
+          glassesColor: Color(0xFF3B82F6),
+        ),
+      );
+
+      final row = shopItemToRow(item);
+      expect(row['look_glasses'], isTrue);
+      expect(row['look_glasses_color'], '#3B82F6');
+
+      final back = shopItemFromRow(row);
+      expect(back.look.glasses, isTrue);
+      expect(back.look.glassesColor!.toARGB32(), 0xFF3B82F6);
+    });
+
     test('numeric columns accept int and double', () {
       expect(
           semesterFromRow({'semester': 1, 'gpa': 4, 'credits': 15}).gpa, 4.0);

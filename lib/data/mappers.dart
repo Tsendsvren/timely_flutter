@@ -234,6 +234,7 @@ ShopItem shopItemFromRow(DbRow r) => ShopItem(
         color: hexToColor(r['look_color']),
         hat: hexToColor(r['look_hat']),
         glasses: r['look_glasses'] == true,
+        glassesColor: hexToColor(r['look_glasses_color']),
         crown: r['look_crown'] == true,
       ),
     );
@@ -247,6 +248,7 @@ DbRow shopItemToRow(ShopItem i) => {
       'look_color': colorToHex(i.look.color),
       'look_hat': colorToHex(i.look.hat),
       'look_glasses': i.look.glasses,
+      'look_glasses_color': colorToHex(i.look.glassesColor),
       'look_crown': i.look.crown,
     };
 

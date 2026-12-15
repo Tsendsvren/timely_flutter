@@ -175,6 +175,7 @@ create table public.shop_items (
   look_color   text check (look_color is null or look_color ~ '^#[0-9A-Fa-f]{6}$'),
   look_hat     text check (look_hat   is null or look_hat   ~ '^#[0-9A-Fa-f]{6}$'),
   look_glasses boolean not null default false,
+  look_glasses_color text check (look_glasses_color is null or look_glasses_color ~ '^#[0-9A-Fa-f]{6}$'),
   look_crown   boolean not null default false,
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
