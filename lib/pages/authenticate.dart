@@ -402,6 +402,66 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
             end: Alignment.bottomRight),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(recoveryMode ? 'Timo · Нууц үг сэргээх' : 'Timo · Timely',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700)),
+          Text(
+              recoveryMode
+                  ? 'Шинэ нууц үгээ тохируулна уу'
+                  : 'Plan · Focus · Achieve',
+              style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+          const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: Container(
+              key: ValueKey(r.text),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14)),
+              child: Text(r.text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13.5, color: textColor(context))),
+            ),
+          ),
+          const SizedBox(height: 8),
+          CatAvatar(
+              lookOverride: _catLook,
+              emotion: r.emotion,
+              size: 200,
+              animate: true),
+          const SizedBox(height: 8),
+          Text(
+              recoveryMode
+                  ? 'Шинэ нууц үг'
+                  : (isLogin ? 'Сайн байна уу!' : 'Тавтай морил!'),
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700)),
+          if (!recoveryMode) ...[
+            Text(isLogin ? 'Шинэ хэрэглэгч үү?' : 'Аль хэдийн бүртгэлтэй юу?',
+                style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white)),
+              onPressed: () => _switch(!isLogin),
+              child: Text(isLogin ? 'Бүртгүүлэх' : 'Нэвтрэх'),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    final form = Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -461,66 +521,6 @@ class _AuthenticatePageState extends State<AuthenticatePage> {
                       : (isLogin ? 'Нэвтрэх' : 'Бүртгүүлэх'))),
             ),
           ),
-        ],
-      ),
-    );
-
-    final form = Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(recoveryMode ? 'Timo · Нууц үг сэргээх' : 'Timo · Timely',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700)),
-          Text(
-              recoveryMode
-                  ? 'Шинэ нууц үгээ тохируулна уу'
-                  : 'Plan · Focus · Achieve',
-              style: TextStyle(color: Colors.white70, fontSize: 12.5)),
-          const SizedBox(height: 14),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: Container(
-              key: ValueKey(r.text),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(14)),
-              child: Text(r.text,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13.5, color: textColor(context))),
-            ),
-          ),
-          const SizedBox(height: 8),
-          CatAvatar(
-              lookOverride: _catLook,
-              emotion: r.emotion,
-              size: 200,
-              animate: true),
-          const SizedBox(height: 8),
-          Text(
-              recoveryMode
-                  ? 'Шинэ нууц үг'
-                  : (isLogin ? 'Сайн байна уу!' : 'Тавтай морил!'),
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700)),
-          if (!recoveryMode) ...[
-            Text(isLogin ? 'Шинэ хэрэглэгч үү?' : 'Аль хэдийн бүртгэлтэй юу?',
-                style: const TextStyle(color: Colors.white70)),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white)),
-              onPressed: () => _switch(!isLogin),
-              child: Text(isLogin ? 'Бүртгүүлэх' : 'Нэвтрэх'),
-            ),
-          ],
         ],
       ),
     );
